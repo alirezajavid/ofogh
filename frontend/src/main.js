@@ -1,0 +1,20 @@
+import { createApp, h } from 'vue'
+import { createRouter, createWebHistory, RouterView } from 'vue-router'
+import { Quasar, QBtn, QInput, QCheckbox, QLinearProgress, QSpinner, QExpansionItem, QList } from 'quasar'
+import lang from 'quasar/lang/fa-IR'
+import 'quasar/dist/quasar.rtl.css'
+import './style.css'
+import Teacher from './Teacher.vue'
+import Game from './Game.vue'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: Teacher },
+    { path: '/play/:token', component: Game, props: true },
+  ],
+})
+createApp({ render: () => h(RouterView) })
+  .use(router)
+  .use(Quasar, { lang, components: { QBtn, QInput, QCheckbox, QLinearProgress, QSpinner, QExpansionItem, QList } })
+  .mount('#app')

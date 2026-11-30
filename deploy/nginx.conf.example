@@ -1,0 +1,15 @@
+# Include in the HTTPS server block. Match fastcgi_pass to your PHP-FPM service.
+root /srv/ofogh/current/frontend/dist;
+index index.html;
+
+location / {
+    try_files $uri $uri/ /index.html;
+}
+
+location ~ ^/(api(?:/|$)|up$) {
+    root /srv/ofogh/current/backend/public;
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+    fastcgi_param DOCUMENT_ROOT $realpath_root;
+    fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+}
