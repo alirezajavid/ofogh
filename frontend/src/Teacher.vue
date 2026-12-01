@@ -21,6 +21,8 @@ const options = ref({ phrase: '', multiply_percent: 40, bases: [2, 3, 4, 5, 6, 7
 const phraseLimit = 35
 const phraseLength = computed(() => (options.value.phrase.match(/[^\p{White_Space}]/gu) || []).length)
 const phraseTooLong = computed(() => phraseLength.value > phraseLimit)
+const phraseHasInvalidCharacters = computed(() => /[^ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآ\p{White_Space}\u200C]/u.test(options.value.phrase))
+const phraseInvalid = computed(() => phraseTooLong.value || phraseHasInvalidCharacters.value)
 const sheet = ref(null)
 const reports = ref([])
 let poll
@@ -70,7 +72,7 @@ function saveStudent() {
 }
 
 function generate() {
-  if (phraseTooLong.value) return
+  if (phraseInvalid.value) return
   clearTimeout(poll)
   run(async () => {
     sheet.value = { ...(await api('/worksheets', options.value)), status: 'queued' }
@@ -133,14 +135,17 @@ async function checkSheet() {
         <form class="panel stack" @submit.prevent="generate">
           <aside id="hidden-phrase-help" class="panel">
             <h2>راهنمای جملهٔ مخفی</h2>
-            <p>یک جملهٔ فارسی کوتاه بنویسید. حداکثر {{ fa(phraseLimit) }} کاراکتر می‌توانید وارد کنید. فاصله‌ها شمرده نمی‌شوند.</p>
-            <p v-if="phraseTooLong" class="error" role="status">
+            <p>جمله را فقط با حروف فارسی بنویسید. حداکثر {{ fa(phraseLimit) }} کاراکتر می‌توانید وارد کنید. فاصله‌ها شمرده نمی‌شوند.</p>
+            <p v-if="phraseHasInvalidCharacters" class="error" role="status">
+              جملهٔ رمز نمی‌تواند کاراکتر غیر فارسی داشته باشد. عدد، علامت یا حرف غیر فارسی را حذف کنید.
+            </p>
+            <p v-else-if="phraseTooLong" class="error" role="status">
               لطفاً {{ fa(phraseLength - phraseLimit) }} کاراکتر از جمله کم کنید تا دکمهٔ ساخت PDF فعال شود.
             </p>
           </aside>
           <q-input
             v-model.trim="options.phrase" outlined label="جملهٔ مخفی" maxlength="240" required
-            aria-describedby="hidden-phrase-help" :aria-invalid="phraseTooLong ? 'true' : undefined"
+            aria-describedby="hidden-phrase-help" :aria-invalid="phraseInvalid ? 'true' : undefined"
             :hint="fa(phraseLength) + ' از ' + fa(phraseLimit) + ' کاراکتر'"
           />
           <q-input v-model.number="options.multiply_percent" outlined label="درصد سؤال‌های ضرب" type="number" min="0" max="100" inputmode="numeric" required />
@@ -157,7 +162,7 @@ async function checkSheet() {
               <q-input v-model.number="options.divisor_max" outlined label="بیشترین مقسوم‌علیه" type="number" min="2" max="9" required />
             </div>
           </template>
-          <q-btn type="submit" color="primary" label="ساخت PDF کلاس" :loading="busy" :disable="phraseTooLong || sheet?.status === 'queued'" />
+          <q-btn type="submit" color="primary" label="ساخت PDF کلاس" :loading="busy" :disable="phraseInvalid || sheet?.status === 'queued'" />
         </form>
         <div v-if="sheet" class="panel stack" aria-live="polite">
           <p>{{ fa(sheet.multiplications) }} ضرب و {{ fa(sheet.total - sheet.multiplications) }} تقسیم</p>
