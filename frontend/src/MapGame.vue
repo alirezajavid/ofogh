@@ -80,7 +80,7 @@ function nextStage() {
 </script>
 
 <template>
-  <main class="layout">
+  <main class="layout child-layout">
     <header class="bar">
       <h1 class="q-ma-none">نقشه‌خوانی</h1>
       <q-btn v-if="attempt" flat label="مرحله‌ها" :disable="busy" @click="showStages" />
