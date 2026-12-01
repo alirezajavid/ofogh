@@ -17,9 +17,13 @@ header img { width: 25mm; height: 25mm }
 .row { display: flex; gap: 1.7mm; margin-bottom: 1.6mm }
 .card { width: 25mm; height: 23mm; position: relative; padding: 1.8mm; border: .65pt solid #667583; border-radius: 2mm }
 .math { font: 13pt "DejaVu Sans", sans-serif; text-align: center; direction: ltr }
-.division { display: flex; justify-content: center; direction: ltr; font: 12pt "DejaVu Sans", sans-serif }
-.division span { padding: .5mm 1.7mm }
-.divisor { min-width: 8.5mm; border-left: 1px solid; border-bottom: 1px solid; position: relative }
+.division { position: relative; width: 20mm; height: 12mm; margin: 0 auto; direction: ltr; font: 12pt "DejaVu Sans", sans-serif }
+.division-number { position: absolute; top: .7mm; white-space: nowrap }
+.dividend { right: 12mm }
+.divisor { left: 12mm }
+.division-bracket { position: absolute; left: 10.5mm; top: .5mm; width: 9mm; height: 10.5mm; border-left: .65pt solid }
+.division-bracket::after { content: ""; position: absolute; top: 5mm; left: 0; width: 100%; border-top: .65pt solid }
+.guide-equation { display: inline-block; direction: ltr; font-family: "DejaVu Sans", sans-serif }
 .letter { position: absolute; bottom: 1mm; right: 2mm; left: 2mm; font-size: 8.5pt }
 .letter::after { content: ""; position: absolute; left: 0; bottom: 1.4mm; width: 8mm; border-bottom: .55pt solid }
 .continues { font-size: 8pt; margin: -1mm 0 1mm }
@@ -59,7 +63,11 @@ th { width: 16mm; font-size: 7.5pt }
                     @foreach ($line['problems'] as [$a, $operator, $b])
                         <div class="card">
                             @if ($operator === '÷')
-                                <div class="division"><span>{{ $fa($a) }}</span><span class="divisor">{{ $fa($b) }}</span></div>
+                                <div class="division" dir="ltr">
+                                    <span class="division-number dividend">{{ $fa($a) }}</span>
+                                    <span class="division-number divisor">{{ $fa($b) }}</span>
+                                    <span class="division-bracket" aria-hidden="true"></span>
+                                </div>
                             @else
                                 <div class="math">{{ $fa($a) }} × {{ $fa($b) }}</div><div class="product-answer"></div>
                             @endif
@@ -69,7 +77,7 @@ th { width: 16mm; font-size: 7.5pt }
                 </div>
                 @if ($line['continues'])<p class="continues">ادامهٔ همین کلمه در ردیف بعد</p>@endif
             @endforeach
-            <aside class="guide"><strong>نمونهٔ پیدا کردن حرف</strong> · <bdi dir="ltr">{{ $fa($exampleCode * 2) }} ÷ ۲ = {{ $fa($exampleCode) }}</bdi> ← کد {{ $fa($exampleCode) }} در جدول ← حرف <b>«{{ $exampleLetter }}»</b></aside>
+            <aside class="guide"><strong>نمونهٔ پیدا کردن حرف</strong> · <span class="guide-equation" dir="ltr">{{ $fa($exampleCode * 2) }} ÷ ۲ = {{ $fa($exampleCode) }}</span> ← کد {{ $fa($exampleCode) }} در جدول ← حرف <b>«{{ $exampleLetter }}»</b></aside>
             <h2>جدول رمز الفبا</h2>
             @foreach (array_chunk($puzzle['key'], (int) ceil(count($puzzle['key']) / 2), true) as $codes)
                 <table>
