@@ -73,7 +73,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
   <main class="layout player math-lab" dir="rtl">
     <header class="lab-header">
       <div><small>مدرسه افق</small><h1>آزمایشگاه ریاضی 🧪</h1></div>
-      <q-btn flat label="خانه" :to="path" />
+      <q-btn flat label="خانه" :href="path" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="busy && !player" size="2rem" />
