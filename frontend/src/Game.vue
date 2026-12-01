@@ -116,6 +116,7 @@ function retry() {
           <span class="game-choice-caption">با تاکسی به مقصد برس!</span>
         </router-link>
       </div>
+      <q-btn unelevated color="secondary" label="آزمایشگاه ریاضی 🧪" :to="path + '/lab'" />
       <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
     </section>
     <section v-else-if="round" class="stack">
