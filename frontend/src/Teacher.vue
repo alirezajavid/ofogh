@@ -90,8 +90,10 @@ async function checkSheet() {
 
 <template>
   <main class="layout">
-    <header v-if="teacher" class="bar justify-end">
-      <q-btn flat no-caps label="خروج" :disable="busy" @click="logout" />
+    <header v-if="ready && teacher" class="bar" :class="{ 'justify-end': screen !== 'home' }">
+      <h1 v-if="screen === 'home'" class="q-ma-none">سلام، {{ teacher.name }}</h1>
+      <q-btn v-if="screen === 'home'" flat no-caps label="خروج" :disable="busy" @click="logout" />
+      <q-btn v-else flat no-caps label="بازگشت" @click="open('home')" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!ready" size="2rem" />
@@ -102,7 +104,6 @@ async function checkSheet() {
       <q-btn type="submit" color="primary" label="ورود" :loading="busy" />
     </form>
     <section v-else-if="screen === 'home'">
-      <h1>سلام، {{ teacher.name }}</h1>
       <div class="navigation">
         <button @click="open('students')"><strong>دانش‌آموزها</strong><span>افزودن و ویرایش فهرست کلاس</span></button>
         <button @click="open('worksheet')"><strong>ساخت برگهٔ تمرین</strong><span>جملهٔ مخفی با ضرب و تقسیم</span></button>
@@ -110,7 +111,6 @@ async function checkSheet() {
       </div>
     </section>
     <template v-else>
-      <q-btn flat label="بازگشت به خانه" @click="open('home')" />
       <section v-if="screen === 'students'" class="stack">
         <h1>دانش‌آموزها</h1>
         <form class="panel stack" @submit.prevent="saveStudent">
