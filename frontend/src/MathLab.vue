@@ -6,10 +6,18 @@ import FractionShape from './FractionShape.vue'
 const props = defineProps({ token: String })
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null), question = ref(null), busy = ref(false), error = ref('')
-const feedback = ref(''), hint = ref(''), model = ref('rectangle')
+const feedback = ref(''), hint = ref(''), model = ref(null)
+const visibleSkills = ['color']
+let modelQuestionId = null
 const selected = ref([]), number = ref(''), numerator = ref(''), denominator = ref(''), comparison = ref(null), shares = ref([])
 const step = computed(() => question.value?.step)
-const models = [{id:'rectangle',label:'مستطیل ▰'}, {id:'chocolate',label:'شکلات 🍫'}, {id:'pizza',label:'پیتزا 🍕'}, {id:'axis',label:'محور اعداد'}]
+const models = ['rectangle', 'chocolate', 'pizza', 'axis']
+function randomModel(questionId) {
+  if (modelQuestionId === questionId && model.value) return
+  const choices = models.filter(item => item !== model.value)
+  model.value = choices[Math.floor(Math.random() * choices.length)]
+  modelQuestionId = questionId
+}
 const digits = value => String(value).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))
 const integer = value => /^\d+$/.test(digits(value)) && Number(digits(value)) <= 100 ? Number(digits(value)) : null
 const expression = computed(() => (question.value?.expression || '').replace(/\d+/g, n => fa(n)))
@@ -40,6 +48,7 @@ function reset() {
 function start(skill) {
   return run(async () => {
     question.value = await api(path + '/lab/start', {skill})
+    randomModel(question.value.id)
     feedback.value = ''; reset()
   })
 }
@@ -72,7 +81,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
 <template>
   <main class="layout player math-lab" dir="rtl">
     <header class="lab-header">
-      <div><small>مدرسه افق</small><h1>آزمایشگاه ریاضی 🧪</h1></div>
+      <div><small>مدرسه افق</small><h1>بازی رنگ‌آمیزی کسرها 🎨</h1></div>
       <q-btn flat label="خانه" :href="path" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
@@ -80,16 +89,16 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
     <q-btn v-if="!player && error" label="تلاش دوباره" @click="load" />
     <section v-if="player && !question" class="stack">
       <h2>سلام {{ player.nickname }}! 🌻</h2>
-      <p>امروز چه چیزی را کشف کنیم؟ بدون عجله، با شکل‌ها بازی کن و یاد بگیر.</p>
+      <p>با رنگ‌آمیزی شکل‌های مختلف، کسرها را یاد بگیر. هر تمرین یک شکل تازه دارد!</p>
       <div class="lab-menu">
-        <button v-for="(label,skill) in player.skills" :key="skill" :disabled="busy" @click="start(skill)">
-          <strong>{{ label }}</strong><small>{{ fa(player.progress[skill] || 0) }} تمرین کامل شده</small>
+        <button v-for="skill in visibleSkills" :key="skill" :disabled="busy" @click="start(skill)">
+          <strong>{{ player.skills[skill] }}</strong><small>{{ fa(player.progress[skill] || 0) }} تمرین کامل شده</small>
         </button>
       </div>
     </section>
     <section v-else-if="question" class="lab-panel stack">
       <div class="split">
-        <q-btn flat label="فهرست درس‌ها" :disable="busy" @click="menu" />
+        <q-btn flat label="بازگشت به منوی کسرها" :disable="busy" @click="menu" />
         <span>{{ player.skills[question.skill] }}</span>
       </div>
       <template v-if="question.finished">
@@ -97,16 +106,13 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <h2>{{ question.improved ? 'آفرین! این بار بدون کمک حل کردی؛ پیشرفت کردی!' : 'آفرین! تمرین را کامل کردی.' }}</h2>
         <p>هر تمرین یک کشف تازه است.</p>
         <q-btn color="primary" label="تمرین بعدی" :loading="busy" @click="start(question.skill)" />
-        <q-btn outline label="انتخاب درس دیگر" @click="menu" />
+        <q-btn outline label="بازگشت به منوی کسرها" @click="menu" />
       </template>
       <template v-else-if="step">
         <q-linear-progress rounded size="12px" :value="question.index / question.total" color="secondary" />
         <p>مرحله {{ fa(question.index + 1) }} از {{ fa(question.total) }} <span v-if="question.review">· مرور تمرین قبلی</span></p>
         <div v-if="expression" class="lab-equation" dir="ltr">{{ expression }}</div>
         <h2>{{ step.prompt }}</h2>
-        <div v-if="step.bars || ['cells','partition'].includes(step.kind)" class="lab-models">
-          <button v-for="item in models" :key="item.id" :class="{active:model === item.id}" :aria-pressed="model === item.id" @click="model=item.id">{{ item.label }}</button>
-        </div>
         <FractionShape v-for="(bar,i) in step.bars || []" :key="question.id+'-'+question.index+'-'+i" :parts="bar.parts" :painted="bar.painted" :model="model" />
         <FractionShape v-if="step.kind === 'partition'" :parts="Math.min(15, Math.max(1, integer(number) || 1))" :model="model" />
         <FractionShape v-if="step.kind === 'cells'" :parts="step.parts" :painted="step.painted" :mode="step.mode" :selected="selected" :model="model" :interactive="!busy" @toggle="toggle" />
