@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import TehranMap from './TehranMap.vue'
 import MapCelebration from './MapCelebration.vue'
+import MapStageList from './MapStageList.vue'
 import { api, fa } from './api'
 
 const props = defineProps({ token: String })
@@ -90,16 +91,8 @@ function nextStage() {
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!player && !error" size="2rem" />
-    <section v-else-if="player && !attempt" class="stack">
-      <h2>سلام، {{ player.nickname }}!</h2>
-      <p v-if="!player.levels.length" class="panel">معلم هنوز مرحله‌ای برای کلاس تعریف نکرده.</p>
-      <article v-for="(level, index) in player.levels" :key="level.id" class="panel stack">
-        <h2>مرحله {{ fa(index + 1) }} · {{ level.destination }}</h2>
-        <p v-if="level.record">بهترین زمان: {{ fa((level.record.elapsed_ms / 1000).toFixed(1)) }} ثانیه · {{ fa(level.record.points) }} امتیاز</p>
-        <p v-if="level.locked">با کامل کردن مرحله قبلی باز می‌شود.</p>
-        <q-btn v-else color="primary" :label="level.record ? 'بازی دوباره' : 'شروع مرحله'" :disable="busy" @click="prepare(level)" />
-      </article>
-    </section>
+    <MapStageList v-else-if="player && !attempt" :nickname="player.nickname" :levels="player.levels"
+                  :busy="busy" @start="prepare" />
     <section v-else-if="attempt" class="stack">
       <div class="panel">
         <h2>{{ attempt.destination }}</h2>
