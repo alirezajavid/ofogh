@@ -110,11 +110,11 @@ function retry() {
           <span class="game-choice-title">بازی ضرب</span>
           <span class="game-choice-caption">{{ busy ? 'در حال شروع بازی…' : 'با عددها دوست شو!' }}</span>
         </button>
-        <router-link class="game-choice game-choice-map" :to="path + '/map'">
+        <a class="game-choice game-choice-map" :href="path + '/map'">
           <img :src="mapPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">نقشه‌خوانی</span>
           <span class="game-choice-caption">با تاکسی به مقصد برس!</span>
-        </router-link>
+        </a>
       </div>
       <q-btn unelevated color="secondary" label="آزمایشگاه ریاضی 🧪" :to="path + '/lab'" />
       <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
