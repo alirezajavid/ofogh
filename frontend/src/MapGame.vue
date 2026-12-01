@@ -98,9 +98,9 @@ function nextStage() {
       <div class="panel">
         <h2>{{ attempt.destination }}</h2>
         <p>{{ attempt.address }}</p>
-        <p>از نقطه آبی شروع کن. وقتی نشان کوچک قرمز رو پیدا کردی، روی مقصد بزن.</p>
+        <p>از نقطه آبی شروع کن. به محدوده مقصد که رسیدی، زوم کن تا پرچم قرمز رو ببینی.</p>
       </div>
-      <TehranMap ref="map" :key="attempt.run" :origin="attempt.origin" :target="attempt.target"
+      <TehranMap ref="map" :key="attempt.run" :origin="attempt.origin" :target="attempt.target" reveal-target-nearby
                  :selection="selection" :zoom="15" @ready="startTimer"
                  @unavailable="error = 'نقشه بارگذاری نشد. به فهرست مرحله‌ها برگرد و دوباره امتحان کن.'"
                  @pick="point => { if (ready && !result) selection = point }" />
