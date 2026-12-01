@@ -48,3 +48,36 @@ fieldset { border:1px solid var(--line); border-radius:.75rem; min-width:0; marg
 
 .timer-track { display:flex; direction:rtl; height:.65rem; overflow:hidden; border-radius:1rem; background:#dce7eb }
 .timer-fill { height:100%; background:#194e67; border-radius:inherit }
+
+.child-layout {
+  min-height: 100vh;
+  min-height: 100svh;
+  isolation: isolate;
+}
+.child-layout::before, .child-layout::after {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+}
+.child-layout::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 3.2rem 1.5rem at 11% 22%, #fff8 98%, transparent),
+    radial-gradient(ellipse 5rem 1.75rem at 5% 25%, #fff8 98%, transparent),
+    radial-gradient(ellipse 3.8rem 1.55rem at 92% 70%, #fff8 98%, transparent),
+    radial-gradient(ellipse 5.5rem 1.8rem at 100% 74%, #fff8 98%, transparent),
+    radial-gradient(circle, #c99be85c 1px, transparent 2px) 0 0 / 2.4rem 2.4rem,
+    radial-gradient(circle, #f8b2bc78 1px, transparent 2px) 1.2rem 1.2rem / 2.4rem 2.4rem,
+    radial-gradient(ellipse at top right, #f7d9f1, transparent 57%),
+    radial-gradient(ellipse at bottom left, #e2d9ff, transparent 60%),
+    linear-gradient(155deg, #fff3f5, #fff4e5);
+}
+.child-layout::after {
+  top: 11%;
+  right: 7%;
+  width: 2rem;
+  height: 2rem;
+  background: #e9b3dc93;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
