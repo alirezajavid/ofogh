@@ -14,19 +14,37 @@ const tehran = [35.71, 51.38]
 let map
 const markers = {}
 
-function drawMarker(name, position, color, size, label) {
+function pin(color, symbol) {
+  return L.divIcon({
+    className: 'map-pin',
+    iconSize: [36, 44],
+    iconAnchor: [18, 42],
+    html: `<svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true">
+      <path d="M18 42C16 39 2 27 2 18a16 16 0 1 1 32 0c0 9-14 21-16 24Z"
+            fill="${color}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="${symbol}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+  })
+}
+
+const originIcon = pin('#17689a', 'M11 18l7-7 7 7 M13 16v9h10v-9')
+const targetIcon = pin('#b03842', 'M12 25V11m0 1c4-3 8 3 12 0v9c-4 3-8-3-12 0')
+
+function drawPin(name, position, icon) {
   markers[name]?.remove()
   if (!position || !map) return
-  markers[name] = L.circleMarker(position, {
-    radius: size, color: '#fff', weight: 2, fillColor: color,
-    fillOpacity: 1, interactive: false,
-  }).bindTooltip(label, { direction: 'top' }).addTo(map)
+  markers[name] = L.marker(position, { icon, interactive: false, keyboard: false }).addTo(map)
 }
 
 function drawMarkers() {
-  drawMarker('origin', props.origin, '#17689a', 8, 'مبدا')
-  drawMarker('target', props.target, '#a02f35', 5, 'مقصد')
-  drawMarker('selection', props.selection, '#23744d', 9, 'انتخاب شما')
+  drawPin('origin', props.origin, originIcon)
+  drawPin('target', props.target, targetIcon)
+  markers.selection?.remove()
+  if (props.selection && map) {
+    markers.selection = L.circleMarker(props.selection, {
+      radius: 11, color: '#23744d', weight: 3, fill: false, interactive: false,
+    }).addTo(map)
+  }
 }
 
 function resetView() {
