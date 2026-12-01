@@ -3,12 +3,13 @@ import { onMounted, ref } from 'vue'
 import TehranMap from './TehranMap.vue'
 import { api, fa } from './api'
 
+const defaultOrigin = [35.73970548171644, 51.50502931997244]
 const levels = ref([])
 const blank = () => ({ destination: '', address: '', radius: 75 })
 const form = ref(blank())
-const origin = ref(null)
+const origin = ref([...defaultOrigin])
 const target = ref(null)
-const mode = ref('origin')
+const mode = ref('target')
 const busy = ref(false)
 const error = ref('')
 const saved = ref(false)
@@ -31,8 +32,9 @@ function pick(point) {
 
 function clear() {
   form.value = blank()
-  origin.value = target.value = null
-  mode.value = 'origin'
+  origin.value = [...defaultOrigin]
+  target.value = null
+  mode.value = 'target'
 }
 
 function edit(level) {
@@ -72,9 +74,10 @@ async function save() {
       <q-input v-model.trim="form.destination" outlined label="نام مقصد" placeholder="مثلاً شهربازی ارم" maxlength="100" required />
       <q-input v-model.trim="form.address" outlined type="textarea" label="آدرس یا راهنمای مسیر" maxlength="500" required />
       <q-input v-model.number="form.radius" outlined type="number" label="شعاع پذیرش مقصد (متر)" min="25" max="300" required />
+      <p v-if="!form.id">مبدا از قبل روی نقشه مشخص است. می‌توانید آن را تغییر دهید.</p>
       <p>نقطه انتخابی روی نقشه: <strong>{{ mode === 'origin' ? 'مبدا' : 'مقصد' }}</strong></p>
       <div class="fields">
-        <q-btn :outline="mode !== 'origin'" color="primary" :label="origin ? 'تغییر مبدا' : 'انتخاب مبدا'" @click="mode = 'origin'" />
+        <q-btn :outline="mode !== 'origin'" color="primary" label="تغییر مبدا" @click="mode = 'origin'" />
         <q-btn :outline="mode !== 'target'" color="primary" :label="target ? 'تغییر مقصد' : 'انتخاب مقصد'" @click="mode = 'target'" />
       </div>
       <TehranMap :key="form.id || 'new'" :origin="origin" :target="target"
