@@ -34,7 +34,7 @@ const completed = computed(() => props.levels.filter(level => level.record).leng
     <div class="trip-banner">
       <div>
         <p>سلام، {{ nickname }}!</p>
-        <h2 id="stage-list-title">کجا بریم؟</h2>
+        <h2 id="stage-list-title">از مدرسه افق امروز کجا بریم؟!</h2>
         <p v-if="levels.length">روی مقصدی که بازه بزن تا راه بیفتیم!</p>
       </div>
       <img :src="mapPicture" alt="" width="480" height="300" />
