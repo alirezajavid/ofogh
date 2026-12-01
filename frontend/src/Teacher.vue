@@ -21,7 +21,6 @@ const options = ref({ phrase: '', multiply_percent: 40, bases: [2, 3, 4, 5, 6, 7
 const phraseLimit = 35
 const phraseLength = computed(() => (options.value.phrase.match(/[^\p{White_Space}]/gu) || []).length)
 const phraseTooLong = computed(() => phraseLength.value > phraseLimit)
-const phraseLimitMessage = 'جملهٔ مخفی حداکثر ۳۵ کاراکتر بدون احتساب فاصله‌ها دارد.'
 const sheet = ref(null)
 const reports = ref([])
 let poll
@@ -132,10 +131,17 @@ async function checkSheet() {
       </section>
       <section v-if="screen === 'worksheet'" class="stack">
         <form class="panel stack" @submit.prevent="generate">
+          <aside id="hidden-phrase-help" class="panel">
+            <h2>راهنمای جملهٔ مخفی</h2>
+            <p>یک جملهٔ فارسی کوتاه بنویسید. حداکثر {{ fa(phraseLimit) }} کاراکتر می‌توانید وارد کنید. فاصله‌ها شمرده نمی‌شوند.</p>
+            <p v-if="phraseTooLong" class="error" role="status">
+              لطفاً {{ fa(phraseLength - phraseLimit) }} کاراکتر از جمله کم کنید تا دکمهٔ ساخت PDF فعال شود.
+            </p>
+          </aside>
           <q-input
             v-model.trim="options.phrase" outlined label="جملهٔ مخفی" maxlength="240" required
-            :hint="fa(phraseLength) + ' از ' + fa(phraseLimit) + ' کاراکتر، بدون احتساب فاصله‌ها'"
-            :error="phraseTooLong" :error-message="phraseLimitMessage"
+            aria-describedby="hidden-phrase-help" :aria-invalid="phraseTooLong ? 'true' : undefined"
+            :hint="fa(phraseLength) + ' از ' + fa(phraseLimit) + ' کاراکتر'"
           />
           <q-input v-model.number="options.multiply_percent" outlined label="درصد سؤال‌های ضرب" type="number" min="0" max="100" inputmode="numeric" required />
           <p>درصد تقسیم: {{ fa(100 - options.multiply_percent) }}٪</p>
