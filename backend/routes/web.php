@@ -3,8 +3,19 @@
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::prefix('api')->group(function () {
+    Route::get('assets/bnazanin.ttf', function () {
+        $path = Storage::disk('local')->path('fonts/BNazanin.ttf');
+        abort_unless(is_file($path) && is_readable($path), 404);
+
+        return response()->file($path, [
+            'Content-Type' => 'font/ttf',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    });
+
     Route::get('session', [TeacherController::class, 'session']);
     Route::post('login', [TeacherController::class, 'login'])->middleware('throttle:8,1');
     Route::middleware('auth')->group(function () {
