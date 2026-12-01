@@ -8,7 +8,7 @@ const props = defineProps({
   revealTargetNearby: Boolean,
   zoom: { type: Number, default: 13 },
 })
-const emit = defineEmits(['pick', 'ready', 'unavailable'])
+const emit = defineEmits(['pick', 'ready', 'unavailable', 'viewport-change'])
 const canvas = ref(null)
 const bounds = [[35.4, 50.9], [36, 51.9]]
 const tehran = [35.71, 51.38]
@@ -74,12 +74,21 @@ onMounted(() => {
   tiles.once('load', () => emit(loaded ? 'ready' : 'unavailable'))
   tiles.addTo(map)
   map.on('click', event => emit('pick', [event.latlng.lat, event.latlng.lng]))
-  if (props.revealTargetNearby) map.on('moveend zoomend', drawTarget)
+  if (props.revealTargetNearby) {
+    map.on('moveend zoomend', drawTarget)
+    map.on('moveend', () => emit('viewport-change'))
+  }
   drawMarkers()
 })
 watch(() => [props.origin, props.target, props.selection], drawMarkers)
 onUnmounted(() => map?.remove())
-defineExpose({ getCenter: () => map.getCenter() })
+function destinationCandidate(radius) {
+  if (!showTarget()) return null
+  const center = map.getCenter()
+  return map.distance(center, props.target) <= radius ? center : null
+}
+
+defineExpose({ getCenter: () => map.getCenter(), destinationCandidate })
 </script>
 
 <template>
