@@ -78,7 +78,7 @@ class TeacherController extends Controller
             'divisor_min' => 'required|integer|between:2,9', 'divisor_max' => 'required|integer|between:2,9|gte:divisor_min',
         ]);
         if ($data['multiply_percent'] > 0 && empty($data['bases'])) {
-            throw ValidationException::withMessages(['bases' => 'حداقل یک پایهٔ ضرب انتخاب کن.']);
+            throw ValidationException::withMessages(['bases' => 'حداقل یک پایه ضرب انتخاب کن.']);
         }
         $students = $this->roster($request)->orderBy('last_name')->get(['first_name', 'last_name', 'nickname', 'token']);
         if ($students->isEmpty()) {

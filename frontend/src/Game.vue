@@ -110,7 +110,7 @@ function retry() {
         <q-btn flat label="توقف بازی" :disable="busy" @click="stop" />
         <span v-if="question">سؤال {{ fa(question.position) }} از ۵۸</span>
       </div>
-      <q-btn v-if="error" color="primary" label="ادامهٔ بازی" :disable="busy" @click="retry" />
+      <q-btn v-if="error" color="primary" label="ادامه بازی" :disable="busy" @click="retry" />
       <template v-if="question">
         <div v-if="!feedback" class="timer-track" role="progressbar" aria-label="زمان باقی‌مانده"
              :aria-valuemax="duration" :aria-valuenow="Math.ceil(remaining)">

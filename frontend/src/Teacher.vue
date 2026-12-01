@@ -10,7 +10,7 @@ const error = ref('')
 const screen = ref('home')
 const menuTitles = {
   students: 'دانش‌آموزها',
-  worksheet: 'ساخت برگهٔ تمرین',
+  worksheet: 'ساخت برگه تمرین',
   reports: 'گزارش پیشرفت',
 }
 const login = ref({ username: '', password: '' })
@@ -112,7 +112,7 @@ async function checkSheet() {
     <section v-else-if="screen === 'home'">
       <div class="navigation">
         <button @click="open('students')"><strong>دانش‌آموزها</strong><span>افزودن و ویرایش فهرست کلاس</span></button>
-        <button @click="open('worksheet')"><strong>ساخت برگهٔ تمرین</strong><span>جملهٔ مخفی با ضرب و تقسیم</span></button>
+        <button @click="open('worksheet')"><strong>ساخت برگه تمرین</strong><span>جمله مخفی با ضرب و تقسیم</span></button>
         <button @click="open('reports')"><strong>گزارش پیشرفت</strong><span>عملکرد کلاس و هر دانش‌آموز</span></button>
       </div>
     </section>
@@ -134,17 +134,17 @@ async function checkSheet() {
       <section v-if="screen === 'worksheet'" class="stack">
         <form class="panel stack" @submit.prevent="generate">
           <aside id="hidden-phrase-help" class="panel">
-            <h2>راهنمای جملهٔ مخفی</h2>
+            <h2>راهنمای جمله مخفی</h2>
             <p>جمله را فقط با حروف فارسی بنویسید. حداکثر {{ fa(phraseLimit) }} کاراکتر می‌توانید وارد کنید. فاصله‌ها شمرده نمی‌شوند.</p>
             <p v-if="phraseHasInvalidCharacters" class="error" role="status">
-              جملهٔ رمز نمی‌تواند کاراکتر غیر فارسی داشته باشد. عدد، علامت یا حرف غیر فارسی را حذف کنید.
+              جمله رمز نمی‌تواند کاراکتر غیر فارسی داشته باشد. عدد، علامت یا حرف غیر فارسی را حذف کنید.
             </p>
             <p v-else-if="phraseTooLong" class="error" role="status">
-              لطفاً {{ fa(phraseLength - phraseLimit) }} کاراکتر از جمله کم کنید تا دکمهٔ ساخت PDF فعال شود.
+              لطفاً {{ fa(phraseLength - phraseLimit) }} کاراکتر از جمله کم کنید تا دکمه ساخت PDF فعال شود.
             </p>
           </aside>
           <q-input
-            v-model.trim="options.phrase" outlined label="جملهٔ مخفی" maxlength="240" required
+            v-model.trim="options.phrase" outlined label="جمله مخفی" maxlength="240" required
             aria-describedby="hidden-phrase-help" :aria-invalid="phraseInvalid ? 'true' : undefined"
             :hint="fa(phraseLength) + ' از ' + fa(phraseLimit) + ' کاراکتر'"
           />

@@ -91,7 +91,7 @@ th { width: 16mm; font-size: 7.5pt }
                     </tr>
                 @endforeach
             </table>
-            <aside class="guide"><strong>نمونهٔ پیدا کردن حرف</strong> · <span class="guide-equation" dir="ltr">{{ $fa($exampleCode * 2) }} ÷ ۲ = {{ $fa($exampleCode) }}</span> ← کد {{ $fa($exampleCode) }} در جدول ← حرف <b>«{{ $exampleLetter }}»</b></aside>
+            <aside class="guide"><strong>نمونه پیدا کردن حرف</strong> · <span class="guide-equation" dir="ltr">{{ $fa($exampleCode * 2) }} ÷ ۲ = {{ $fa($exampleCode) }}</span> ← کد {{ $fa($exampleCode) }} در جدول ← حرف <b>«{{ $exampleLetter }}»</b></aside>
             <h2>جدول رمز الفبا</h2>
             @foreach (array_chunk($puzzle['key'], (int) ceil(count($puzzle['key']) / 2), true) as $codes)
                 <table>

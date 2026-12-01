@@ -15,11 +15,11 @@ class Puzzle
         $phrase = $settings['phrase'];
         $allowedCharacters = '/\A['.self::ALPHABET.'\p{Z}\x09-\x0D\x{0085}\x{200C}]*\z/u';
         if (preg_match($allowedCharacters, $phrase) !== 1) {
-            throw ValidationException::withMessages(['phrase' => 'جملهٔ رمز نمی‌تواند کاراکتر غیر فارسی داشته باشد.']);
+            throw ValidationException::withMessages(['phrase' => 'جمله رمز نمی‌تواند کاراکتر غیر فارسی داشته باشد.']);
         }
 
         if (preg_match_all('/[^\p{Z}\x09-\x0D\x{0085}]/u', $phrase) > self::MAX_PHRASE_CHARACTERS) {
-            throw ValidationException::withMessages(['phrase' => 'جملهٔ مخفی حداکثر ۳۵ کاراکتر بدون احتساب فاصله‌ها دارد.']);
+            throw ValidationException::withMessages(['phrase' => 'جمله مخفی حداکثر ۳۵ کاراکتر بدون احتساب فاصله‌ها دارد.']);
         }
 
         $phrase = str_replace("\u{200C}", '', $phrase);
@@ -27,7 +27,7 @@ class Puzzle
         $characters = preg_split('//u', implode('', $words), -1, PREG_SPLIT_NO_EMPTY);
         $alphabet = preg_split('//u', self::ALPHABET, -1, PREG_SPLIT_NO_EMPTY);
         if (!$characters) {
-            throw ValidationException::withMessages(['phrase' => 'جملهٔ مخفی باید دست‌کم یک حرف فارسی داشته باشد.']);
+            throw ValidationException::withMessages(['phrase' => 'جمله مخفی باید دست‌کم یک حرف فارسی داشته باشد.']);
         }
 
         $multiplications = $divisions = [];
@@ -50,7 +50,7 @@ class Puzzle
         $this->searches = 0;
         $assigned = $this->assign($letters, $counts, $goal, $multiplications, $divisions);
         if (!$assigned) {
-            throw ValidationException::withMessages(['phrase' => 'برای این جمله و درصد انتخابی کد یکتا کافی نیست. پایه‌های ضرب یا بازهٔ تقسیم را بیشتر کن.']);
+            throw ValidationException::withMessages(['phrase' => 'برای این جمله و درصد انتخابی کد یکتا کافی نیست. پایه‌های ضرب یا بازه تقسیم را بیشتر کن.']);
         }
         $rows = [];
         foreach ($words as $word) {
