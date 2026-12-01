@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, fa } from './api'
+import StudentWelcome from './StudentWelcome.vue'
 import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
 import fractionPicture from './assets/game-fractions.svg'
@@ -18,7 +19,14 @@ const input = ref('')
 const feedback = ref(null)
 const error = ref('')
 const busy = ref(false)
+const showWelcome = ref(false)
+const welcomeKey = 'ofogh-student-welcome-seen'
 let timer, transition
+
+function finishWelcome() {
+  showWelcome.value = false
+  try { sessionStorage.setItem(welcomeKey, '1') } catch { /* Storage may be disabled. */ }
+}
 
 function clearTimers() {
   cancelAnimationFrame(timer)
@@ -26,6 +34,7 @@ function clearTimers() {
 }
 onUnmounted(clearTimers)
 onMounted(async () => {
+  try { showWelcome.value = !sessionStorage.getItem(welcomeKey) } catch { showWelcome.value = true }
   await perform(async () => {
     await api('/session')
     player.value = await api(path)
@@ -104,7 +113,10 @@ function retry() {
 </script>
 
 <template>
-  <main class="layout player child-layout">
+  <Transition name="student-welcome">
+    <StudentWelcome v-if="showWelcome" @finished="finishWelcome" />
+  </Transition>
+  <main class="layout player child-layout" :inert="showWelcome">
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!player && !error" size="2rem" />
     <section v-else-if="player && !round" class="panel stack game-start">
@@ -112,7 +124,6 @@ function retry() {
         <h1>سلام، {{ player.nickname }}!</h1>
         <strong class="score">{{ fa(player.score) }} امتیاز</strong>
       </header>
-      <h2>امروز کدوم بازی رو انتخاب می‌کنی؟</h2>
       <div class="game-choices">
         <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="start">
           <img :src="mathPicture" alt="" width="480" height="300" />
@@ -167,7 +178,6 @@ function retry() {
 .game-greeting h1 { margin: 0; }
 .game-greeting .score, .round-controls .score { flex-shrink: 0; white-space: nowrap; }
 .round-controls { flex-wrap: wrap; }
-.game-start h2 { color: #59466b; font-size: 1.15rem; }
 .game-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .game-choice {
   display: flex; flex-direction: column; align-items: center;
