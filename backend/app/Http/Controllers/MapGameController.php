@@ -106,7 +106,7 @@ class MapGameController extends Controller
 
             return ['run' => $id, 'destination' => $stage->destination, 'address' => $stage->address,
                 'origin' => [(float) $stage->origin_lat, (float) $stage->origin_lng],
-                'target' => [(float) $stage->target_lat, (float) $stage->target_lng]];
+                'target' => [(float) $stage->target_lat, (float) $stage->target_lng], 'radius' => (int) $stage->radius];
         });
     }
 
