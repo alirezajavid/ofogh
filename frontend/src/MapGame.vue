@@ -19,8 +19,15 @@ const balloons = [
   { color: '#ed8b42', x: '68%', drift: '-7vw', delay: '.15s', duration: '2.8s' },
   { color: '#d958a1', x: '79%', drift: '7vw', delay: '.6s', duration: '2.75s' },
   { color: '#36a6c1', x: '91%', drift: '-9vw', delay: '.3s', duration: '3.15s' },
+  { color: '#e85648', x: '10%', drift: '-6vw', delay: '.65s', duration: '2.7s' },
+  { color: '#4e67cb', x: '18%', drift: '9vw', delay: '.9s', duration: '2.95s' },
+  { color: '#ed74ae', x: '30%', drift: '-7vw', delay: '.75s', duration: '2.8s' },
+  { color: '#3eae6d', x: '41%', drift: '6vw', delay: '.85s', duration: '2.95s' },
+  { color: '#c99529', x: '52%', drift: '-10vw', delay: '.65s', duration: '3.1s' },
+  { color: '#6f83dc', x: '63%', drift: '8vw', delay: '1s', duration: '2.75s' },
+  { color: '#ef7460', x: '75%', drift: '-6vw', delay: '.8s', duration: '2.7s' },
+  { color: '#a65ac1', x: '88%', drift: '5vw', delay: '.95s', duration: '2.85s' },
 ]
-const map = ref(null)
 const ready = ref(false)
 const busy = ref(false)
 const error = ref('')
@@ -110,7 +117,7 @@ function nextStage() {
         <p>{{ attempt.address }}</p>
         <p>از نقطه آبی شروع کن. به محدوده مقصد که رسیدی، زوم کن تا پرچم قرمز رو ببینی.</p>
       </div>
-      <TehranMap ref="map" :key="attempt.run" :origin="attempt.origin" :target="attempt.target" reveal-target-nearby
+      <TehranMap :key="attempt.run" :origin="attempt.origin" :target="attempt.target" reveal-target-nearby
                  :selection="selection" :zoom="15" @ready="startTimer"
                  @unavailable="error = 'نقشه بارگذاری نشد. به فهرست مرحله‌ها برگرد و دوباره امتحان کن.'"
                  @pick="point => { if (ready && !result) selection = point }" />
@@ -120,10 +127,7 @@ function nextStage() {
         <q-btn v-if="nextStage() && !nextStage().locked" color="primary" label="مرحله بعد" :disable="busy" @click="prepare(nextStage())" />
         <q-btn v-else color="primary" label="برگشت به مرحله‌ها" :disable="busy" @click="showStages" />
       </div>
-      <div v-else class="fields">
-        <q-btn outline color="primary" label="نمایش مبدا" @click="map.resetView()" />
-        <q-btn color="primary" label="مقصد همین‌جاست" :disable="!ready || !selection" :loading="busy" @click="finish" />
-      </div>
+      <q-btn v-else color="primary" label="مقصد همین‌جاست" :disable="!ready || !selection" :loading="busy" @click="finish" />
     </section>
     <div v-if="result" class="balloon-celebration" aria-hidden="true">
       <span v-for="balloon in balloons" :key="balloon.color" class="balloon" :style="{
