@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css'
 
 const props = defineProps({
   origin: Array, target: Array, selection: Array,
+  revealTargetNearby: Boolean,
   zoom: { type: Number, default: 13 },
 })
 const emit = defineEmits(['pick', 'ready', 'unavailable'])
@@ -36,9 +37,19 @@ function drawPin(name, position, icon) {
   markers[name] = L.marker(position, { icon, interactive: false, keyboard: false }).addTo(map)
 }
 
+function showTarget() {
+  if (!map || !props.target) return false
+  if (!props.revealTargetNearby) return true
+  return map.getZoom() >= 16 && map.distance(map.getCenter(), props.target) <= 350
+}
+
+function drawTarget() {
+  drawPin('target', showTarget() ? props.target : null, targetIcon)
+}
+
 function drawMarkers() {
   drawPin('origin', props.origin, originIcon)
-  drawPin('target', props.target, targetIcon)
+  drawTarget()
   markers.selection?.remove()
   if (props.selection && map) {
     markers.selection = L.circleMarker(props.selection, {
@@ -63,6 +74,7 @@ onMounted(() => {
   tiles.once('load', () => emit(loaded ? 'ready' : 'unavailable'))
   tiles.addTo(map)
   map.on('click', event => emit('pick', [event.latlng.lat, event.latlng.lng]))
+  if (props.revealTargetNearby) map.on('moveend zoomend', drawTarget)
   drawMarkers()
 })
 watch(() => [props.origin, props.target, props.selection], drawMarkers)
