@@ -40,3 +40,6 @@ fieldset { border:1px solid var(--line); border-radius:.75rem; min-width:0; marg
 .zero { grid-column:1 / span 2 }
 @keyframes success { from { opacity:.45; transform:scale(.98) } to { opacity:1; transform:scale(1) } }
 @media (prefers-reduced-motion:reduce) { .game-question.correct { animation:none } }
+
+.timer-track { display:flex; direction:rtl; height:.65rem; overflow:hidden; border-radius:1rem; background:#dce7eb }
+.timer-fill { height:100%; background:#194e67; border-radius:inherit }

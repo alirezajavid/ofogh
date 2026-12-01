@@ -7,7 +7,8 @@ const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null)
 const round = ref(null)
 const question = ref(null)
-const remaining = ref(10000)
+const duration = 10000
+const remaining = ref(0)
 const input = ref('')
 const feedback = ref(null)
 const error = ref('')
@@ -15,7 +16,7 @@ const busy = ref(false)
 let timer, transition
 
 function clearTimers() {
-  clearInterval(timer)
+  cancelAnimationFrame(timer)
   clearTimeout(transition)
 }
 onUnmounted(clearTimers)
@@ -42,12 +43,19 @@ async function next() {
     return
   }
   question.value = data
-  remaining.value = data.remaining_ms
-  const end = performance.now() + data.remaining_ms
-  timer = setInterval(() => {
-    remaining.value = Math.max(0, end - performance.now())
-    if (!remaining.value && !busy.value) submit(null)
-  }, 60)
+  const budget = Math.min(duration, Math.max(0, Number(data.remaining_ms) || 0))
+  const deadline = performance.now() + budget
+  remaining.value = budget
+
+  function tick() {
+    remaining.value = Math.max(0, deadline - performance.now())
+    if (remaining.value === 0 && !busy.value) {
+      submit(null)
+      return
+    }
+    timer = requestAnimationFrame(tick)
+  }
+  timer = requestAnimationFrame(tick)
 }
 function start() {
   perform(async () => {
@@ -104,7 +112,10 @@ function retry() {
       </div>
       <q-btn v-if="error" color="primary" label="ادامهٔ بازی" :disable="busy" @click="retry" />
       <template v-if="question">
-        <q-linear-progress :value="remaining / 10000" color="primary" rounded size="0.65rem" />
+        <div v-if="!feedback" class="timer-track" role="progressbar" aria-label="زمان باقی‌مانده"
+             :aria-valuemax="duration" :aria-valuenow="Math.ceil(remaining)">
+          <div class="timer-fill" :style="{ width: (remaining / duration * 100) + '%' }" />
+        </div>
         <div class="panel game-question" :class="feedback?.outcome" aria-live="polite">
           <p v-if="!feedback">{{ fa(Math.ceil(remaining / 1000)) }} ثانیه</p>
           <div class="equation" dir="ltr">{{ fa(question.factor) }} × {{ fa(question.multiplier) }}</div>
