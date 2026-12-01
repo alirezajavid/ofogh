@@ -1,11 +1,13 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { api, fa } from './api'
 import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
 import fractionPicture from './assets/game-fractions.svg'
 
 const props = defineProps({ token: String })
+const router = useRouter()
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null)
 const round = ref(null)
@@ -60,6 +62,12 @@ async function next() {
   }
   timer = requestAnimationFrame(tick)
 }
+function openMap() {
+  perform(async () => {
+    const failure = await router.push(path + '/map')
+    if (failure) throw new Error('ورود به نقشه‌خوانی انجام نشد. دوباره تلاش کن.')
+  })
+}
 function start() {
   perform(async () => {
     round.value = (await api(path + '/start', {})).round
@@ -111,11 +119,11 @@ function retry() {
           <span class="game-choice-title">بازی ضرب</span>
           <span class="game-choice-caption">{{ busy ? 'در حال شروع بازی…' : 'با عددها دوست شو!' }}</span>
         </button>
-        <a class="game-choice game-choice-map" :href="path + '/map'">
+        <button type="button" class="game-choice game-choice-map" :disabled="busy" @click="openMap">
           <img :src="mapPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">نقشه‌خوانی</span>
           <span class="game-choice-caption">با تاکسی به مقصد برس!</span>
-        </a>
+        </button>
         <a class="game-choice game-choice-fractions" :href="path + '/lab'">
           <img :src="fractionPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">بازی کسرها</span>
