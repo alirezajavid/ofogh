@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { fa } from './api'
 
 const props = defineProps({ students: Array, busy: Boolean })
+const expandIcon = 'M7.41 8.59 12 13.17 16.59 8.59 18 10l-6 6-6-6z'
 const bases = [2, 3, 4, 5, 6, 7, 8, 9]
 const statuses = ['مسلط', 'در حال یادگیری', 'نیاز به تمرین', 'دادهٔ کم']
 
@@ -51,9 +52,9 @@ const distribution = computed(() => bases.map((base, i) => ({
       </div>
       <h2>جزئیات دانش‌آموزها</h2>
       <q-list class="panel" bordered separator>
-        <q-expansion-item v-for="student in students" :key="student.id" :label="student.first_name + ' ' + student.last_name">
+        <q-expansion-item :expand-icon="expandIcon" v-for="student in students" :key="student.id" :label="student.first_name + ' ' + student.last_name">
           <div class="stack details">
-            <q-expansion-item v-for="base in student.bases" :key="base.base" :label="'پایهٔ ' + fa(base.base) + ' · ' + statuses[base.status]" bordered>
+            <q-expansion-item :expand-icon="expandIcon" v-for="base in student.bases" :key="base.base" :label="'پایهٔ ' + fa(base.base) + ' · ' + statuses[base.status]" bordered>
               <p>{{ fa(base.correct) }} درست، {{ fa(base.wrong) }} غلط، {{ fa(base.timeout) }} پایان زمان از {{ fa(base.total) }} پاسخ</p>
               <p v-if="base.seconds !== null">میانگین پاسخ درست: {{ fa(base.seconds.toFixed(1)) }} ثانیه</p>
               <p>پوشش: {{ fa(base.coverage) }} ضرب متفاوت</p>
@@ -64,7 +65,7 @@ const distribution = computed(() => bases.map((base, i) => ({
               </p>
             </q-expansion-item>
             <h3>جلسه‌های بازی</h3>
-            <q-expansion-item v-for="(round, i) in student.sessions" :key="round.id" :label="'جلسهٔ ' + fa(i + 1)">
+            <q-expansion-item :expand-icon="expandIcon" v-for="(round, i) in student.sessions" :key="round.id" :label="'جلسهٔ ' + fa(i + 1)">
               <p>مرور: {{ fa(round.attempts.filter(a => a.review && a.outcome==='correct').length) }} درست از {{ fa(round.attempts.filter(a => a.review).length) }}</p>
               <p v-for="(a, i) in round.attempts" :key="i">
                 <b dir="ltr">{{ fa(a.factor) }} × {{ fa(a.multiplier) }}</b> ·
