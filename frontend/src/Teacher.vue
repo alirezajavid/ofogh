@@ -71,9 +71,8 @@ async function checkSheet() {
 
 <template>
   <main class="layout">
-    <header class="bar">
-      <div class="brand"><span class="brand-symbol">ا</span></div>
-      <q-btn v-if="teacher" flat no-caps label="خروج" :disable="busy" @click="run(async () => { await api('/logout', {}); teacher = null; screen = 'home'; sheet = null; clearTimeout(poll) })" />
+    <header v-if="teacher" class="bar justify-end">
+      <q-btn flat no-caps label="خروج" :disable="busy" @click="run(async () => { await api('/logout', {}); teacher = null; screen = 'home'; sheet = null; clearTimeout(poll) })" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!ready" size="2rem" />
