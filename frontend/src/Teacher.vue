@@ -72,7 +72,7 @@ async function checkSheet() {
 <template>
   <main class="layout">
     <header class="bar">
-      <div class="brand"><span class="brand-symbol">ا</span><strong>افق</strong></div>
+      <div class="brand"><span class="brand-symbol">ا</span></div>
       <q-btn v-if="teacher" flat no-caps label="خروج" :disable="busy" @click="run(async () => { await api('/logout', {}); teacher = null; screen = 'home'; sheet = null; clearTimeout(poll) })" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
