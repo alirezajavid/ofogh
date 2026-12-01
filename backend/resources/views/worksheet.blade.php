@@ -12,7 +12,9 @@ h1, h2, p { margin: 0 }
 h1 { font-size: 23pt }
 .product-answer { display: inline-block; vertical-align: middle; width: 6mm; height: 5mm; border: .65pt solid; margin-left: .5mm }
 h2 { font-size: 13pt }
-header img { width: 25mm; height: 25mm }
+header img { width: 25mm; height: 25mm; flex: none }
+.worksheet-heading { min-width: 0; overflow-wrap: anywhere }
+.qr-help { flex: 0 0 32mm; font-size: 9pt; line-height: 1.55 }
 .instructions { margin: 2mm 0 3mm }
 .problem-grid { direction: rtl; margin-bottom: 4mm }
 .problem-grid td { height: 31mm; padding: 2mm 1mm; vertical-align: top }
@@ -52,12 +54,13 @@ th { width: 16mm; font-size: 7.5pt }
     @foreach ($pages as $page)
         <section class="page">
             <header>
-                <div>
+                <div class="worksheet-heading">
                     <h1>بازی رمز ریاضی</h1>
                     <p><strong>{{ $student['first_name'] }} {{ $student['last_name'] }}</strong> · {{ $student['nickname'] }}</p>
                     <p>آموزگار: {{ $teacher }}</p>
                 </div>
                 <img src="data:image/svg+xml;base64,{{ $student['qr'] }}" alt="ورود به بازی جدول ضرب">
+                <p class="qr-help">از بزرگ‌ترها کمک بگیر و این علامت رو اسکن کن!</p>
             </header>
             <div class="instructions">
                 <p>از راست شروع کن. حاصل ضرب یا خارج‌قسمت را در جدول پیدا کن و حرف بالای آن را بنویس.</p>

@@ -6,18 +6,23 @@ use Illuminate\Validation\ValidationException;
 
 class Puzzle
 {
+    private const MAX_PHRASE_CHARACTERS = 35;
     private const ALPHABET = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآ';
     private int $searches = 0;
 
     public function make(array $settings): array
     {
+        if (preg_match_all('/[^\p{Z}\x09-\x0D\x{0085}]/u', $settings['phrase']) > self::MAX_PHRASE_CHARACTERS) {
+            throw ValidationException::withMessages(['phrase' => 'جملهٔ مخفی حداکثر ۳۵ کاراکتر بدون احتساب فاصله‌ها دارد.']);
+        }
+
         $phrase = strtr($settings['phrase'], ['ك' => 'ک', 'ي' => 'ی', 'ى' => 'ی', '‌' => '', 'ـ' => '']);
         $phrase = preg_replace('/[\p{P}\p{M}]/u', '', $phrase);
         $words = preg_split('/\s+/u', trim($phrase), -1, PREG_SPLIT_NO_EMPTY);
         $characters = preg_split('//u', implode('', $words), -1, PREG_SPLIT_NO_EMPTY);
         $alphabet = preg_split('//u', self::ALPHABET, -1, PREG_SPLIT_NO_EMPTY);
-        if (!$characters || count($characters) > 60 || array_diff($characters, $alphabet)) {
-            throw ValidationException::withMessages(['phrase' => 'جمله باید فارسی و بین ۱ تا ۶۰ حرف باشد.']);
+        if (!$characters || array_diff($characters, $alphabet)) {
+            throw ValidationException::withMessages(['phrase' => 'جملهٔ مخفی باید دست‌کم یک حرف داشته باشد و با حروف فارسی نوشته شود.']);
         }
 
         $multiplications = $divisions = [];

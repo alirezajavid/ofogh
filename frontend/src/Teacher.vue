@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
 import Reports from './Reports.vue'
 
@@ -13,6 +13,10 @@ const students = ref([])
 const blank = () => ({ first_name: '', last_name: '', nickname: '' })
 const student = ref(blank())
 const options = ref({ phrase: '', multiply_percent: 40, bases: [2, 3, 4, 5, 6, 7, 8, 9], dividend_min: 10, dividend_max: 99, divisor_min: 2, divisor_max: 9 })
+const phraseLimit = 35
+const phraseLength = computed(() => (options.value.phrase.match(/[^\p{White_Space}]/gu) || []).length)
+const phraseTooLong = computed(() => phraseLength.value > phraseLimit)
+const phraseLimitMessage = 'جملهٔ مخفی حداکثر ۳۵ کاراکتر بدون احتساب فاصله‌ها دارد.'
 const sheet = ref(null)
 const reports = ref([])
 let poll
@@ -62,6 +66,7 @@ function saveStudent() {
 }
 
 function generate() {
+  if (phraseTooLong.value) return
   clearTimeout(poll)
   run(async () => {
     sheet.value = { ...(await api('/worksheets', options.value)), status: 'queued' }
@@ -124,7 +129,11 @@ async function checkSheet() {
       <section v-if="screen === 'worksheet'" class="stack">
         <h1>ساخت برگهٔ تمرین</h1>
         <form class="panel stack" @submit.prevent="generate">
-          <q-input v-model.trim="options.phrase" outlined label="جملهٔ مخفی" maxlength="240" required />
+          <q-input
+            v-model.trim="options.phrase" outlined label="جملهٔ مخفی" maxlength="240" required
+            :hint="fa(phraseLength) + ' از ' + fa(phraseLimit) + ' کاراکتر، بدون احتساب فاصله‌ها'"
+            :error="phraseTooLong" :error-message="phraseLimitMessage"
+          />
           <q-input v-model.number="options.multiply_percent" outlined label="درصد سؤال‌های ضرب" type="number" min="0" max="100" inputmode="numeric" required />
           <p>درصد تقسیم: {{ fa(100 - options.multiply_percent) }}٪</p>
           <fieldset v-if="options.multiply_percent > 0"><legend>پایه‌های ضرب</legend>
@@ -139,7 +148,7 @@ async function checkSheet() {
               <q-input v-model.number="options.divisor_max" outlined label="بیشترین مقسوم‌علیه" type="number" min="2" max="9" required />
             </div>
           </template>
-          <q-btn type="submit" color="primary" label="ساخت PDF کلاس" :loading="busy" :disable="sheet?.status === 'queued'" />
+          <q-btn type="submit" color="primary" label="ساخت PDF کلاس" :loading="busy" :disable="phraseTooLong || sheet?.status === 'queued'" />
         </form>
         <div v-if="sheet" class="panel stack" aria-live="polite">
           <p>{{ fa(sheet.multiplications) }} ضرب و {{ fa(sheet.total - sheet.multiplications) }} تقسیم</p>
