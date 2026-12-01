@@ -35,7 +35,6 @@ const distribution = computed(() => bases.map((base, i) => ({
 
 <template>
   <section class="stack">
-    <h1>گزارش پیشرفت</h1>
     <q-spinner v-if="busy" size="2rem" />
     <p v-else-if="!students.length" class="panel">هنوز دانش‌آموزی در فهرست کلاس نیست.</p>
     <template v-else>

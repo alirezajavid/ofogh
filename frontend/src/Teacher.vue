@@ -8,6 +8,11 @@ const ready = ref(false)
 const busy = ref(false)
 const error = ref('')
 const screen = ref('home')
+const menuTitles = {
+  students: 'دانش‌آموزها',
+  worksheet: 'ساخت برگهٔ تمرین',
+  reports: 'گزارش پیشرفت',
+}
 const login = ref({ username: '', password: '' })
 const students = ref([])
 const blank = () => ({ first_name: '', last_name: '', nickname: '' })
@@ -90,8 +95,8 @@ async function checkSheet() {
 
 <template>
   <main class="layout">
-    <header v-if="ready && teacher" class="bar" :class="{ 'justify-end': screen !== 'home' }">
-      <h1 v-if="screen === 'home'" class="q-ma-none">سلام، {{ teacher.name }}</h1>
+    <header v-if="ready && teacher" class="bar">
+      <h1 class="q-ma-none">{{ screen === 'home' ? 'سلام، ' + teacher.name : menuTitles[screen] }}</h1>
       <q-btn v-if="screen === 'home'" flat no-caps label="خروج" :disable="busy" @click="logout" />
       <q-btn v-else flat no-caps label="بازگشت" @click="open('home')" />
     </header>
@@ -112,7 +117,6 @@ async function checkSheet() {
     </section>
     <template v-else>
       <section v-if="screen === 'students'" class="stack">
-        <h1>دانش‌آموزها</h1>
         <form class="panel stack" @submit.prevent="saveStudent">
           <h2>{{ student.id ? 'ویرایش دانش‌آموز' : 'افزودن دانش‌آموز' }}</h2>
           <q-input v-model.trim="student.first_name" outlined label="نام" maxlength="60" required />
@@ -127,7 +131,6 @@ async function checkSheet() {
         </article>
       </section>
       <section v-if="screen === 'worksheet'" class="stack">
-        <h1>ساخت برگهٔ تمرین</h1>
         <form class="panel stack" @submit.prevent="generate">
           <q-input
             v-model.trim="options.phrase" outlined label="جملهٔ مخفی" maxlength="240" required
