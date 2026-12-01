@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
+<defs><linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#d3f5ff"/><stop offset="1" stop-color="#d9f6b8"/></linearGradient><filter id="s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#397a76" flood-opacity=".2"/></filter></defs>
+<rect width="480" height="300" fill="url(#bg)"/>
+<circle cx="405" cy="42" r="24" fill="#ffe17c"/>
+<g fill="#fff" opacity=".85"><path d="M20 53a14 14 0 0 1 16-13 24 24 0 0 1 46-2 17 17 0 0 1 22 17H20Z"/><path d="M267 35a11 11 0 0 1 13-9 17 17 0 0 1 32-1 12 12 0 0 1 17 12Z"/></g>
+<!-- Folded city map -->
+<g transform="translate(28 57)" filter="url(#s)" stroke-linejoin="round">
+<path d="M8 28 136 4 283 29 407 6 420 203 287 224 143 203 16 228Z" fill="#fff" stroke="#fff" stroke-width="9"/>
+<path d="M8 28 136 4 143 203 16 228Z" fill="#aee8ba"/><path d="M136 4 283 29 287 224 143 203Z" fill="#d9efb2"/><path d="M283 29 407 6 420 203 287 224Z" fill="#a9dfca"/>
+<path d="M12 84 139 60 284 87 411 64M15 155 141 133 285 157 415 132M70 18 80 216M209 16 214 213M345 18 351 213" fill="none" stroke="#fffdf1" stroke-width="19"/>
+<path d="M12 84 139 60 284 87 411 64M15 155 141 133 285 157 415 132M70 18 80 216M209 16 214 213M345 18 351 213" fill="none" stroke="#d7d2c2" stroke-width="1.5" stroke-dasharray="7 7"/>
+<g fill="#81c891"><path d="M22 96 58 89 59 132 25 139Z"/><path d="M230 101 271 109 272 140 231 133Z"/><path d="M366 151 403 143 406 188 368 195Z"/></g>
+<g stroke="#6b9f82" stroke-width="2"><path d="M102 91 127 85v29l-25 5Z" fill="#fdbd87"/><path d="M158 153 190 158v31l-30-4Z" fill="#f5bcdd"/><path d="M304 98 331 93v32l-27 4Z" fill="#f7cf86"/><path d="M366 83 399 77v34l-33 6Z" fill="#b9c9fa"/></g>
+<g fill="#55af79"><circle cx="40" cy="111" r="8"/><circle cx="45" cy="123" r="7"/><circle cx="250" cy="120" r="10"/><circle cx="386" cy="168" r="10"/></g>
+<path d="M81 191 77 146 141 133 212 145 210 73 283 87 347 75" stroke="#427b87" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/>
+<path d="M81 191 77 146 141 133 212 145 210 73 283 87 347 75" stroke="#7855cf" stroke-width="7" stroke-dasharray="1 13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="81" cy="191" r="10" fill="#51b8b0" stroke="#fff" stroke-width="4"/>
+</g>
+<!-- Large destination marker -->
+<g transform="translate(347 38)" filter="url(#s)">
+<ellipse cx="29" cy="104" rx="22" ry="7" fill="#417e74" opacity=".25"/>
+<path d="M29 3C10 3-3 17 0 36 2 56 29 87 29 87S56 56 58 36C61 17 48 3 29 3Z" fill="#ff7196" stroke="#fff" stroke-width="5"/>
+<circle cx="29" cy="31" r="13" fill="#fff"/><path d="m23 31 4 4 8-9" fill="none" stroke="#e9628a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<!-- Cheerful little yellow taxi -->
+<g transform="translate(70 146)" filter="url(#s)" stroke-linejoin="round">
+<ellipse cx="96" cy="116" rx="86" ry="11" fill="#397b75" opacity=".24"/>
+<g fill="#475063"><circle cx="39" cy="99" r="17"/><circle cx="144" cy="99" r="17"/></g><g fill="#dce8ee"><circle cx="39" cy="99" r="7"/><circle cx="144" cy="99" r="7"/></g>
+<path d="M17 56 37 51 52 23Q56 17 66 17H120Q130 17 136 25L154 51 174 59Q183 64 183 76V96Q181 102 172 102H159Q157 82 144 82Q129 82 126 102H56Q53 82 39 82Q23 82 22 102H12Q5 100 5 92V75Q5 62 17 56Z" fill="#ffcb43" stroke="#e49a30" stroke-width="3"/>
+<path d="m46 50 14-24h29v26Zm51-24h22l22 24-44 2Z" fill="#9be0f2" stroke="#687e94" stroke-width="3"/>
+<path d="m64 31 13 0-19 18h-8Z" fill="#fff" opacity=".6"/><path d="m105 30 9 0-13 14v-8Z" fill="#fff" opacity=".6"/>
+<rect x="72" y="4" width="37" height="15" rx="5" fill="#fff3a1" stroke="#d7a239" stroke-width="2"/><text x="90.5" y="14.8" fill="#78522c" font-family="Arial,sans-serif" font-weight="bold" font-size="9" text-anchor="middle">TAXI</text>
+<path d="M11 68h14v12H9m155-12h14v12h-14" fill="#fff5ba" stroke="#d99d32" stroke-width="2"/>
+<path d="M70 59h48v10H70Z" fill="#fff0bc"/><g fill="#586174"><path d="M70 59h8v5h-8m16-5h8v5h-8m16-5h8v5h-8m-24 0h8v5h-8m16-5h8v5h-8m16-5h8v5h-8"/></g>
+<path d="M67 77h11m30 0h11" stroke="#be842d" stroke-width="3" stroke-linecap="round"/>
+<path d="M89 89q9 7 18 0" fill="none" stroke="#985e38" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<g fill="#fff" stroke="#7abdaf" stroke-width="1.5"><path d="m30 20 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><path d="m445 114 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/></g>
+</svg>

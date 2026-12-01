@@ -1,6 +1,8 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
+import mathPicture from './assets/game-multiplication.svg'
+import mapPicture from './assets/game-map.svg'
 
 const props = defineProps({ token: String })
 const path = '/play/' + encodeURIComponent(props.token)
@@ -101,11 +103,21 @@ function retry() {
     <q-spinner v-if="!player && !error" size="2rem" />
     <section v-else-if="player && !round" class="panel stack game-start">
       <h1>سلام، {{ player.nickname }}!</h1>
-      <h2>بازی جدول ضرب</h2>
-      <p>برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
-      <q-btn color="primary" label="شروع بازی ضرب" :loading="busy" @click="start" />
+      <h2>امروز کدوم بازی رو انتخاب می‌کنی؟</h2>
+      <div class="game-choices">
+        <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="start">
+          <img :src="mathPicture" alt="" width="480" height="300" />
+          <span class="game-choice-title">بازی ضرب</span>
+          <span class="game-choice-caption">{{ busy ? 'در حال شروع بازی…' : 'با عددها دوست شو!' }}</span>
+        </button>
+        <router-link class="game-choice game-choice-map" :to="path + '/map'">
+          <img :src="mapPicture" alt="" width="480" height="300" />
+          <span class="game-choice-title">نقشه‌خوانی</span>
+          <span class="game-choice-caption">با تاکسی به مقصد برس!</span>
+        </router-link>
+      </div>
       <q-btn unelevated color="secondary" label="آزمایشگاه ریاضی 🧪" :to="path + '/lab'" />
-      <q-btn outline color="primary" label="نقشه‌خوانی" :to="path + '/map'" />
+      <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
     </section>
     <section v-else-if="round" class="stack">
       <div class="split">
@@ -135,3 +147,29 @@ function retry() {
     </section>
   </main>
 </template>
+
+<style scoped>
+.game-start h1 { margin-bottom: 0; }
+.game-start h2 { color: #59466b; font-size: 1.15rem; }
+.game-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.game-choice {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 0; padding: 0 0 .65rem; border: 0; border-radius: 1.05rem;
+  overflow: hidden; color: #49345d; text-decoration: none; font: inherit;
+  text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 0 #e1cce9, 0 7px 16px #71518419;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.game-choice-math { background: #f9eaff; }
+.game-choice-map { background: #e6f9ee; color: #24574e; box-shadow: 0 4px 0 #c5e3d4, 0 7px 16px #315c4819; }
+.game-choice img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: contain; }
+.game-choice-title { display: block; font-size: clamp(1.05rem, 4vw, 1.4rem); line-height: 1.5; font-weight: 800; margin-top: .35rem; padding-inline: .25rem; }
+.game-choice-caption { display: block; padding: 0 .3rem; font-size: .85rem; line-height: 1.5; }
+.game-choice:focus-visible { outline: 3px solid #194e67; outline-offset: 4px; }
+.game-choice:active:not(:disabled) { transform: scale(.97); }
+.game-choice:disabled { opacity: .7; cursor: wait; }
+.game-tip { color: #675a72; font-size: .9rem; }
+@media (hover: hover) { .game-choice:hover:not(:disabled) { transform: translateY(-4px); } }
+@media (max-width: 360px) { .game-choices { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .game-choice { transition: none; } .game-choice:hover:not(:disabled), .game-choice:active:not(:disabled) { transform: none; } }
+</style>

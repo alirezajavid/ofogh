@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
+<defs><linearGradient id="sky" x2="0.8" y2="1"><stop stop-color="#f8d9ff"/><stop offset="1" stop-color="#ffeac4"/></linearGradient><linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#f78bbd"/><stop offset="1" stop-color="#d960a1"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#855aa2" flood-opacity=".22"/></filter></defs>
+<rect width="480" height="300" fill="url(#sky)"/>
+<circle cx="238" cy="134" r="118" fill="#fff" opacity=".44"/>
+<path d="M0 254Q80 222 165 258T335 250T480 242V300H0" fill="#d9b8f3"/>
+<g fill="#fff" opacity=".8"><circle cx="35" cy="57" r="7"/><circle cx="434" cy="96" r="8"/><circle cx="73" cy="205" r="5"/><circle cx="406" cy="249" r="6"/></g>
+<g fill="#fff5a9" stroke="#e8a64d" stroke-width="2" stroke-linejoin="round"><path d="m55 104 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z"/><path d="m410 31 6 13 14 2-10 10 2 14-12-7-13 7 3-14-11-10 14-2Z"/></g>
+<g filter="url(#shadow)" transform="translate(22 28) rotate(-12 90 76)"><rect x="34" y="12" width="111" height="113" rx="23" fill="#fff"/><rect x="40" y="18" width="99" height="99" rx="19" fill="#a688f0"/><text x="89" y="92" font-family="Arial,sans-serif" font-weight="900" font-size="75" fill="#fff" text-anchor="middle">3</text></g>
+<g filter="url(#shadow)" transform="translate(169 22) rotate(8 65 65)"><rect x="10" y="10" width="100" height="100" rx="22" fill="#fff"/><rect x="16" y="16" width="88" height="88" rx="17" fill="#ffb951"/><path d="m43 43 34 34m0-34L43 77" stroke="#fff" stroke-width="13" stroke-linecap="round"/></g>
+<g filter="url(#shadow)" transform="translate(298 36) rotate(12 65 60)"><rect x="5" y="5" width="112" height="113" rx="22" fill="#fff"/><rect x="11" y="11" width="100" height="101" rx="17" fill="#53c8b7"/><text x="61" y="86" font-family="Arial,sans-serif" font-size="76" font-weight="900" fill="#fff" text-anchor="middle">4</text></g>
+<!-- Happy young learner, with an open exercise book -->
+<g transform="translate(120 113)" stroke-linejoin="round">
+<ellipse cx="111" cy="170" rx="98" ry="13" fill="#9f75bb" opacity=".28"/>
+<path d="M42 105Q17 104 23 62Q27 17 74 9Q128-4 158 24Q180 42 178 79Q196 109 173 121Z" fill="#5b375b"/>
+<path d="M58 111Q39 108 31 127L19 157Q18 169 34 169H184Q199 164 192 151L174 124Q166 111 149 110Z" fill="url(#shirt)" stroke="#bb5e9d" stroke-width="3"/>
+<path d="M87 107V122Q108 138 130 122V107" fill="#edb18f"/>
+<ellipse cx="50" cy="73" rx="12" ry="15" fill="#f3bd9b"/><ellipse cx="166" cy="73" rx="12" ry="15" fill="#f3bd9b"/>
+<rect x="48" y="24" width="120" height="91" rx="43" fill="#ffcfaa"/>
+<path d="M46 63Q44 13 108 12Q163 10 169 57Q147 52 128 29Q111 56 46 63Z" fill="#5b375b"/>
+<path d="M142 24Q158 6 170 20Q184 34 158 38Q169 54 151 55Q139 51 142 24Z" fill="#f48fbd" stroke="#fff" stroke-width="3"/>
+<g fill="#55374b"><ellipse cx="83" cy="73" rx="5.8" ry="8"/><ellipse cx="135" cy="73" rx="5.8" ry="8"/></g>
+<g fill="#fff"><circle cx="85" cy="70" r="2"/><circle cx="137" cy="70" r="2"/></g>
+<g fill="#f39199" opacity=".8"><ellipse cx="68" cy="86" rx="10" ry="6"/><ellipse cx="149" cy="86" rx="10" ry="6"/></g>
+<path d="M97 91Q109 105 121 91Z" fill="#994e66"/><path d="M101 93h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<path d="M36 138Q73 128 108 148Q147 126 183 138L177 174Q140 164 108 181Q75 164 42 174Z" fill="#916cda" stroke="#7852c0" stroke-width="3"/>
+<path d="M39 132Q75 124 108 144Q142 124 180 132L175 165Q139 158 108 174Q75 158 44 165Z" fill="#fffdf3" stroke="#dcc9eb" stroke-width="2"/>
+<path d="M108 144v30" stroke="#dcc9eb" stroke-width="2"/>
+<g stroke="#c8b8de" stroke-width="3" stroke-linecap="round"><path d="m53 141 37 7m-36 4 35 6m34-9 37-8m-36 17 35-7"/></g>
+<ellipse cx="40" cy="151" rx="11" ry="9" fill="#ffcfaa"/><ellipse cx="177" cy="151" rx="11" ry="9" fill="#ffcfaa"/>
+</g>
+<g transform="translate(373 172) rotate(24)" filter="url(#shadow)"><path d="M0 0H19V81L9.5 98 0 81Z" fill="#ffcb58" stroke="#c9893e" stroke-width="2"/><rect x="0" y="-10" width="19" height="18" rx="5" fill="#f28bb1"/><path d="M0 81h19l-9.5 17Z" fill="#ffebce"/><path d="m5 90 4.5 8 4.5-8" fill="#59445c"/><path d="M9 10v65" stroke="#ffed9c" stroke-width="4" stroke-linecap="round"/></g>
+<g fill="#fff" opacity=".9"><path d="m37 173 5 10 10 4-10 4-5 10-4-10-10-4 10-4Z"/><path d="m443 153 4 9 10 4-10 4-4 9-4-9-9-4 9-4Z"/></g>
+</svg>
