@@ -92,8 +92,8 @@ async function checkSheet() {
     <q-spinner v-if="!ready" size="2rem" />
     <form v-else-if="!teacher" class="panel login stack" @submit.prevent="run(async () => { teacher = (await api('/login', login)).teacher; login.password = '' })">
       <h1>ورود معلم</h1>
-      <q-input v-model.trim="login.username" outlined label="نام کاربری" autocomplete="username" autocapitalize="none" spellcheck="false" required />
-      <q-input v-model="login.password" outlined label="رمز عبور" type="password" autocomplete="current-password" required />
+      <q-input v-model.trim="login.username" input-style="direction: ltr; text-align: left" dir="ltr" outlined label="نام کاربری" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+      <q-input v-model="login.password" input-style="direction: ltr; text-align: left" dir="ltr" outlined label="رمز عبور" type="password" autocomplete="current-password" required />
       <q-btn type="submit" color="primary" label="ورود" :loading="busy" />
     </form>
     <section v-else-if="screen === 'home'">
