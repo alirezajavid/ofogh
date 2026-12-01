@@ -11,6 +11,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: Teacher },
+    { path: '/play/:token/map', component: () => import('./MapGame.vue'), props: true },
     { path: '/play/:token', component: Game, props: true },
   ],
 })

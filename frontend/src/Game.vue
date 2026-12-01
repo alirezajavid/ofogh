@@ -104,6 +104,7 @@ function retry() {
       <h2>بازی جدول ضرب</h2>
       <p>برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
       <q-btn color="primary" label="شروع بازی ضرب" :loading="busy" @click="start" />
+      <q-btn outline color="primary" label="نقشه‌خوانی" :to="path + '/map'" />
     </section>
     <section v-else-if="round" class="stack">
       <div class="split">
