@@ -44,21 +44,23 @@ async function startTimer() {
   const run = attempt.value.run
   try {
     await api(path + '/map/runs/' + run + '/start', {})
-    if (attempt.value?.run === run) ready.value = true
+    if (attempt.value?.run === run) {
+      ready.value = true
+      checkArrival()
+    }
   } catch (err) {
     if (attempt.value?.run === run) error.value = err.message
   }
 }
 
-function finish() {
-  if (!map.value || !ready.value || result.value) return
+function checkArrival() {
+  if (!ready.value || busy.value || result.value) return
+  const point = map.value?.destinationCandidate(attempt.value?.radius)
+  if (!point) return
   perform(async () => {
-    const { lat, lng } = map.value.getCenter()
+    const { lat, lng } = point
     const response = await api(path + '/map/runs/' + attempt.value.run + '/finish', { lat, lng })
-    if (!response.found) {
-      error.value = 'تاکسی هنوز به مقصد نرسیده. نقشه رو کمی دیگه جابه‌جا کن.'
-      return
-    }
+    if (!response.found) return
     const choices = celebrationEffects.filter(effect => effect !== celebration.value)
     celebration.value = choices[Math.floor(Math.random() * choices.length)]
     result.value = response
@@ -102,11 +104,11 @@ function nextStage() {
       <div class="panel">
         <h2>{{ attempt.destination }}</h2>
         <p>{{ attempt.address }}</p>
-        <p>نقشه رو جابه‌جا کن تا تاکسی به مقصد برسه. وقتی نزدیک شدی، زوم کن تا پرچم قرمز رو ببینی.</p>
+        <p>نقشه رو جابه‌جا کن تا تاکسی به مقصد برسه. وقتی نزدیک شدی، زوم کن تا پرچم قرمز رو ببینی. رسیدن تاکسی خودکار ثبت می‌شه.</p>
       </div>
       <div class="taxi-map">
         <TehranMap ref="map" :key="attempt.run" :origin="attempt.origin" :target="attempt.target" reveal-target-nearby
-                   :zoom="15" @ready="startTimer"
+                   :zoom="15" @ready="startTimer" @viewport-change="checkArrival"
                    @unavailable="error = 'نقشه بارگذاری نشد. به فهرست مرحله‌ها برگرد و دوباره امتحان کن.'" />
         <div class="taxi-cursor" aria-hidden="true">
           <svg viewBox="0 0 74 42">
@@ -128,7 +130,6 @@ function nextStage() {
         <q-btn v-if="nextStage() && !nextStage().locked" color="primary" label="مرحله بعد" :disable="busy" @click="prepare(nextStage())" />
         <q-btn v-else color="primary" label="برگشت به مرحله‌ها" :disable="busy" @click="showStages" />
       </div>
-      <q-btn v-else color="primary" label="مقصد همین‌جاست" :disable="!ready" :loading="busy" @click="finish" />
     </section>
     <MapCelebration v-if="result" :key="attempt.run" :effect="celebration" />
   </main>
