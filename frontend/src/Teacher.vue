@@ -2,6 +2,7 @@
 import { defineAsyncComponent, computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
 import Reports from './Reports.vue'
+const LabReports = defineAsyncComponent(() => import('./LabReports.vue'))
 const MapLevels = defineAsyncComponent(() => import('./MapLevels.vue'))
 
 const teacher = ref(null)
@@ -14,6 +15,7 @@ const menuTitles = {
   worksheet: 'ساخت برگه تمرین',
   reports: 'گزارش پیشرفت',
   map: 'مرحله‌های نقشه‌خوانی',
+  lab: 'آزمایشگاه ریاضی',
 }
 const login = ref({ username: '', password: '' })
 const students = ref([])
@@ -116,6 +118,7 @@ async function checkSheet() {
         <button @click="open('students')"><strong>دانش‌آموزها</strong><span>افزودن و ویرایش فهرست کلاس</span></button>
         <button @click="open('worksheet')"><strong>ساخت برگه تمرین</strong><span>جمله مخفی با ضرب و تقسیم</span></button>
         <button @click="open('map')"><strong>نقشه‌خوانی</strong><span>ساخت مرحله و دیدن رکوردها</span></button>
+        <button @click="open('lab')"><strong>آزمایشگاه ریاضی</strong><span>گزارش کسرها و تقسیم و لینک آموزش</span></button>
         <button @click="open('reports')"><strong>گزارش پیشرفت</strong><span>عملکرد کلاس و هر دانش‌آموز</span></button>
       </div>
     </section>
@@ -174,6 +177,7 @@ async function checkSheet() {
           <q-btn v-else color="primary" label="دانلود PDF کلاس" :href="'/api/worksheets/' + sheet.id + '/pdf'" />
         </div>
       </section>
+      <LabReports v-if="screen === 'lab'" />
       <MapLevels v-if="screen === 'map'" />
       <Reports v-if="screen === 'reports'" :students="reports" :busy="busy" />
     </template>
