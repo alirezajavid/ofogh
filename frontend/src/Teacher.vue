@@ -42,6 +42,16 @@ async function open(page) {
   })
 }
 
+function logout() {
+  run(async () => {
+    await api('/logout', {})
+    clearTimeout(poll)
+    sheet.value = null
+    teacher.value = null
+    screen.value = 'home'
+  })
+}
+
 function saveStudent() {
   run(async () => {
     const { id, ...data } = student.value
@@ -60,11 +70,15 @@ function generate() {
 }
 
 async function checkSheet() {
+  const currentSheet = sheet.value
+  if (!currentSheet) return
   try {
-    Object.assign(sheet.value, await api('/worksheets/' + sheet.value.id))
-    if (sheet.value.status === 'queued') poll = setTimeout(checkSheet, 1500)
+    const status = await api('/worksheets/' + currentSheet.id)
+    if (sheet.value !== currentSheet) return
+    Object.assign(currentSheet, status)
+    if (currentSheet.status === 'queued') poll = setTimeout(checkSheet, 1500)
   } catch (err) {
-    error.value = err.message
+    if (sheet.value === currentSheet) error.value = err.message
   }
 }
 </script>
@@ -72,7 +86,7 @@ async function checkSheet() {
 <template>
   <main class="layout">
     <header v-if="teacher" class="bar justify-end">
-      <q-btn flat no-caps label="خروج" :disable="busy" @click="run(async () => { await api('/logout', {}); teacher = null; screen = 'home'; sheet = null; clearTimeout(poll) })" />
+      <q-btn flat no-caps label="خروج" :disable="busy" @click="logout" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!ready" size="2rem" />
