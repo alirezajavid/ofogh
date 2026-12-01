@@ -20,7 +20,16 @@ function randomModel(questionId) {
 }
 const digits = value => String(value).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))
 const integer = value => /^\d+$/.test(digits(value)) && Number(digits(value)) <= 100 ? Number(digits(value)) : null
-const expression = computed(() => (question.value?.expression || '').replace(/\d+/g, n => fa(n)))
+const expressionTokens = computed(() => {
+  const raw = question.value?.expression || ''
+  return (raw.match(/\d+\/\d+|\?\/\d+|\d+\/\?|\d+|[^\s]/g) || []).map(token => {
+    if (token.includes('/')) {
+      const [top, bottom] = token.split('/')
+      return { type: 'fraction', top: top === '?' ? top : fa(top), bottom: bottom === '?' ? bottom : fa(bottom) }
+    }
+    return { type: 'text', value: /^\d+$/.test(token) ? fa(token) : token }
+  })
+})
 const remaining = computed(() => (step.value?.total || 0) - shares.value.reduce((sum,n) => sum+n, 0))
 const answer = computed(() => {
   switch (step.value?.kind) {
@@ -111,7 +120,15 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
       <template v-else-if="step">
         <q-linear-progress rounded size="12px" :value="question.index / question.total" color="secondary" />
         <p>مرحله {{ fa(question.index + 1) }} از {{ fa(question.total) }} <span v-if="question.review">· مرور تمرین قبلی</span></p>
-        <div v-if="expression" class="lab-equation" dir="ltr">{{ expression }}</div>
+        <div v-if="expressionTokens.length" class="lab-equation" dir="ltr">
+          <template v-for="(token, i) in expressionTokens" :key="i">
+            <span v-if="token.type === 'fraction'" class="equation-fraction" :aria-label="token.top + ' روی ' + token.bottom">
+              <span class="fraction-numerator">{{ token.top }}</span>
+              <span class="fraction-denominator">{{ token.bottom }}</span>
+            </span>
+            <span v-else>{{ token.value }}</span>
+          </template>
+        </div>
         <h2>{{ step.prompt }}</h2>
         <FractionShape v-for="(bar,i) in step.bars || []" :key="question.id+'-'+question.index+'-'+i" :parts="bar.parts" :painted="bar.painted" :model="model" />
         <FractionShape v-if="step.kind === 'partition'" :parts="Math.min(15, Math.max(1, integer(number) || 1))" :model="model" />
@@ -167,7 +184,10 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
 .lab-menu small{color:#506078}
 .lab-models{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .lab-models .active{background:#e6d9ff;border-color:#7855b4;font-weight:bold}
-.lab-equation{font-size:clamp(1.7rem,8vw,2.8rem);font-weight:bold;background:#f4efff;border-radius:16px;padding:12px;overflow-wrap:anywhere}
+.lab-equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em;font-size:clamp(1.7rem,8vw,2.8rem);font-weight:bold;background:#f4efff;border-radius:16px;padding:16px;line-height:1.2}
+.equation-fraction{display:inline-grid;grid-template-rows:auto auto;min-width:1.25em;text-align:center;line-height:1.1;vertical-align:middle}
+.fraction-numerator{padding:0 .22em .12em;border-bottom:.065em solid currentColor}
+.fraction-denominator{padding:.12em .22em 0}
 .lab-fraction{display:grid;gap:5px;width:min(180px,100%);margin:auto}
 .lab-fraction-line{height:3px;background:#563c91}
 .compare button{font-size:1.6rem;min-width:60px}
