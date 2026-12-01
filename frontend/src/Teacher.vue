@@ -8,7 +8,7 @@ const ready = ref(false)
 const busy = ref(false)
 const error = ref('')
 const screen = ref('home')
-const login = ref({ email: '', password: '' })
+const login = ref({ username: '', password: '' })
 const students = ref([])
 const blank = () => ({ first_name: '', last_name: '', nickname: '' })
 const student = ref(blank())
@@ -92,7 +92,7 @@ async function checkSheet() {
     <q-spinner v-if="!ready" size="2rem" />
     <form v-else-if="!teacher" class="panel login stack" @submit.prevent="run(async () => { teacher = (await api('/login', login)).teacher; login.password = '' })">
       <h1>ورود معلم</h1>
-      <q-input v-model.trim="login.email" outlined label="ایمیل" type="email" autocomplete="username" required />
+      <q-input v-model.trim="login.username" outlined label="نام کاربری" autocomplete="username" autocapitalize="none" spellcheck="false" required />
       <q-input v-model="login.password" outlined label="رمز عبور" type="password" autocomplete="current-password" required />
       <q-btn type="submit" color="primary" label="ورود" :loading="busy" />
     </form>

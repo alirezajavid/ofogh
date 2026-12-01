@@ -19,9 +19,15 @@ class TeacherController extends Controller
 
     public function login(Request $request): array
     {
-        $data = $request->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:512']);
-        if (!Auth::attempt($data)) {
-            throw ValidationException::withMessages(['email' => 'ایمیل یا رمز درست نیست.']);
+        $request->mergeIfMissing(['username' => $request->input('email')]);
+        $data = $request->validate(['username' => 'required|string|max:255', 'password' => 'required|string|max:512']);
+        $login = strtolower(trim($data['username']));
+        $credentials = str_contains($login, '@')
+            ? ['email' => $login, 'username' => null]
+            : ['username' => $login];
+
+        if (!Auth::attempt($credentials + ['password' => $data['password']])) {
+            throw ValidationException::withMessages(['username' => 'نام کاربری یا رمز درست نیست.']);
         }
         $request->session()->regenerate();
 
