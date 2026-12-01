@@ -105,13 +105,13 @@ function retry() {
 
 <template>
   <main class="layout player child-layout">
-    <header class="bar"><div class="brand"><span class="brand-symbol">ا</span><strong>افق</strong></div>
-      <strong v-if="player" class="score">{{ fa(player.score) }} امتیاز</strong>
-    </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!player && !error" size="2rem" />
     <section v-else-if="player && !round" class="panel stack game-start">
-      <h1>سلام، {{ player.nickname }}!</h1>
+      <header class="split game-greeting">
+        <h1>سلام، {{ player.nickname }}!</h1>
+        <strong class="score">{{ fa(player.score) }} امتیاز</strong>
+      </header>
       <h2>امروز کدوم بازی رو انتخاب می‌کنی؟</h2>
       <div class="game-choices">
         <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="start">
@@ -133,9 +133,10 @@ function retry() {
     </section>
     <section v-else-if="round" class="stack">
       <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
-      <div class="split">
+      <div class="split round-controls">
         <q-btn flat label="توقف بازی" :disable="busy" @click="stop" />
         <span v-if="question">سؤال {{ fa(question.position) }} از ۵۸</span>
+        <strong class="score">{{ fa(player.score) }} امتیاز</strong>
       </div>
       <q-btn v-if="error" color="primary" label="ادامه بازی" :disable="busy" @click="retry" />
       <template v-if="question">
@@ -162,7 +163,10 @@ function retry() {
 </template>
 
 <style scoped>
-.game-start h1 { margin-bottom: 0; }
+.game-greeting { text-align: start; }
+.game-greeting h1 { margin: 0; }
+.game-greeting .score, .round-controls .score { flex-shrink: 0; white-space: nowrap; }
+.round-controls { flex-wrap: wrap; }
 .game-start h2 { color: #59466b; font-size: 1.15rem; }
 .game-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .game-choice {
