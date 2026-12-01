@@ -93,7 +93,7 @@ function retry() {
 </script>
 
 <template>
-  <main class="layout player">
+  <main class="layout player child-layout">
     <header class="bar"><div class="brand"><span class="brand-symbol">ا</span><strong>افق</strong></div>
       <strong v-if="player" class="score">{{ fa(player.score) }} امتیاز</strong>
     </header>
