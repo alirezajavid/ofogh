@@ -79,7 +79,7 @@ onMounted(() => {
 })
 watch(() => [props.origin, props.target, props.selection], drawMarkers)
 onUnmounted(() => map?.remove())
-defineExpose({ resetView })
+defineExpose({ getCenter: () => map.getCenter() })
 </script>
 
 <template>
