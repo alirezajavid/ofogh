@@ -19,7 +19,13 @@ const balloons = [
   { color: '#ef7460', x: '75%', drift: '-6vw', delay: '.8s', duration: '2.7s' },
   { color: '#a65ac1', x: '88%', drift: '5vw', delay: '.95s', duration: '2.85s' },
 ]
-const runners = ['#e35586', '#7156cf', '#289e87']
+const runnerColors = ['#e35586', '#7156cf', '#289e87', '#e48b35', '#3e83c8']
+const rainbowColors = ['#e65b6c', '#f69155', '#f7ca4f', '#69ba7b', '#56bcd0', '#6a81d9', '#a379cf']
+
+function rainbowArc(index) {
+  const radius = 92 - index * 9
+  return `M ${110 - radius} 105 a ${radius} ${radius} 0 0 1 ${2 * radius} 0`
+}
 </script>
 
 <template>
@@ -31,8 +37,9 @@ const runners = ['#e35586', '#7156cf', '#289e87']
       }"></span>
     </template>
     <template v-else-if="effect === 'runners'">
-      <div v-for="(color, index) in runners" :key="color" class="runner" :style="{
-        '--shirt': color, '--delay': (index * .37) + 's', '--lane': (index * 1.9) + 'rem',
+      <div v-for="index in 15" :key="index" class="runner" :style="{
+        '--shirt': runnerColors[(index - 1) % runnerColors.length],
+        '--delay': ((index - 1) * .14) + 's', '--lane': (((index - 1) % 3) * 2.45) + 'rem',
       }">
         <svg viewBox="0 0 64 76">
           <path fill="#523143" d="M22 29C13 13 24 6 36 7c12 1 17 10 14 22l10 8c-5 5-11 5-16 0l-4-10Z"/>
@@ -58,6 +65,14 @@ const runners = ['#e35586', '#7156cf', '#289e87']
       <ellipse cx="39" cy="64" rx="6" ry="3" fill="#f28e68"/>
       <ellipse cx="81" cy="64" rx="6" ry="3" fill="#f28e68"/>
     </svg>
+    <div v-else-if="effect === 'rainbow'" class="rainbow">
+      <svg viewBox="0 0 220 124" class="rainbow-arch">
+        <path v-for="(color, index) in rainbowColors" :key="color" :d="rainbowArc(index)"
+              :stroke="color" fill="none" stroke-width="9.5" />
+        <path d="M7 111a9 9 0 0 1 11-8 12 12 0 0 1 23 0 8 8 0 0 1 2 16H13a8 8 0 0 1-6-8Zm165 0a9 9 0 0 1 11-8 12 12 0 0 1 23 0 8 8 0 0 1 2 16h-30a8 8 0 0 1-6-8Z"
+              fill="#fff5fd" stroke="#dcc9ee" stroke-width="1.5"/>
+      </svg>
+    </div>
   </div>
 </template>
 
@@ -148,6 +163,19 @@ const runners = ['#e35586', '#7156cf', '#289e87']
   42%, 51% { opacity: 1 }
 }
 .sun-wink { animation: sun-wink 3.2s linear both }
+.rainbow {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: min(81vw, 21rem);
+  transform: translateX(-50%);
+}
+.rainbow-arch { display: block; width: 100%; animation: rainbow-appear 4s ease-in-out both }
+@keyframes rainbow-appear {
+  0% { clip-path: inset(0 100% 0 0); transform: scale(1); opacity: 1 }
+  35%, 75% { clip-path: inset(0); transform: scale(1); opacity: 1 }
+  100% { clip-path: inset(0); transform: scale(0); opacity: 0 }
+}
 @media (prefers-reduced-motion: reduce) {
   .celebration { display: none }
 }
