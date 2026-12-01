@@ -130,9 +130,9 @@ function retry() {
           <span class="game-choice-caption">با پیتزا، شکلات و رنگ‌آمیزی یاد بگیر!</span>
         </a>
       </div>
-      <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
     </section>
     <section v-else-if="round" class="stack">
+      <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
       <div class="split">
         <q-btn flat label="توقف بازی" :disable="busy" @click="stop" />
         <span v-if="question">سؤال {{ fa(question.position) }} از ۵۸</span>
