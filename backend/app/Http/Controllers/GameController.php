@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Carbon\CarbonImmutable;
+use App\Services\GameScores;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +19,7 @@ class GameController extends Controller
     public function home(string $token): array
     {
         $student = $this->student($token);
-        $score = $this->history($student->id)->where('outcome', 'correct')->count();
+        $score = GameScores::total($student);
 
         return ['nickname' => $student->nickname, 'score' => $score, 'progress' => $this->progress($student->id)];
     }
@@ -165,7 +166,7 @@ class GameController extends Controller
             return [
                 'outcome' => $attempt->outcome, 'product' => $product,
                 'improved' => $attempt->outcome === 'correct' && in_array($previous, ['wrong', 'timeout'], true),
-                'score' => $this->history($student->id)->where('outcome', 'correct')->count(),
+                'score' => GameScores::total($student),
             ];
         });
     }

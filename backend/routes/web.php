@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\MathLabController;
 use App\Http\Controllers\MapGameController;
 use App\Http\Controllers\TeacherController;
@@ -35,9 +36,12 @@ Route::prefix('api')->group(function () {
         Route::post('map-levels', [MapGameController::class, 'saveLevel']);
         Route::put('map-levels/{id}', [MapGameController::class, 'saveLevel'])->whereNumber('id');
         Route::get('lab/reports', [MathLabController::class, 'reports']);
+        Route::get('skill-reports', [TeacherController::class, 'skillReports']);
         Route::get('reports', [TeacherController::class, 'reports']);
     });
     Route::prefix('play/{token}')->where(['token' => '[a-f0-9]{48}'])->middleware('throttle:180,1')->group(function () {
+        Route::post('quiz/start', [QuizController::class, 'start']);
+        Route::post('quiz/answer', [QuizController::class, 'answer']);
         Route::get('lab', [MathLabController::class, 'home']);
         Route::post('lab/start', [MathLabController::class, 'start']);
         Route::post('lab/answer', [MathLabController::class, 'answer']);

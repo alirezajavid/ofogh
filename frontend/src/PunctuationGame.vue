@@ -4,10 +4,14 @@ import { api, fa } from './api'
 import picture from './assets/game-punctuation.svg'
 const props = defineProps({ token: String })
 const path = '/play/' + encodeURIComponent(props.token)
-const ready = ref(false), error = ref('')
-onMounted(async () => {
-  try { await api(path); ready.value = true } catch (e) { error.value = e.message }
-})
+const ready = ref(false), error = ref(''), run = ref(null), busy = ref(false)
+async function begin() {
+  if (busy.value) return
+  busy.value = true; ready.value = false; error.value = ''; run.value = null
+  try { await api('/session'); run.value = (await api(path + '/quiz/start', {game:'punctuation'})).run; ready.value = true }
+  catch(e) { error.value = e.message } finally { busy.value = false }
+}
+onMounted(begin)
 const marks = [
   { symbol: '.', name: 'نقطه', why: 'در پایان جمله خبری نقطه می‌گذاریم.' },
   { symbol: '،', name: 'ویرگول', why: 'برای جدا کردن اجزای یک فهرست و مکث کوتاه از ویرگول استفاده می‌کنیم.' },
@@ -44,13 +48,17 @@ const bank = [
 const order = ref([...bank]), index = ref(0), blank = ref(0), picks = ref([]), feedback = ref(null), score = ref(0), correctSentences = ref(0), finished = ref(false)
 const question = computed(() => order.value[index.value])
 const totalBlanks = bank.reduce((sum, item) => sum + item.answers.length, 0)
-function choose(mark) {
-  if (feedback.value || finished.value) return
-  const expected = question.value.answers[blank.value]
-  picks.value.push(mark.symbol)
-  const correct = expected === mark.symbol
-  if (correct) score.value++
-  feedback.value = { correct, expected, why: marks.find(m => m.symbol === expected).why }
+async function choose(mark) {
+  if (feedback.value || finished.value || busy.value || !run.value) return
+  busy.value = true; error.value = ''
+  try {
+    const position = order.value.slice(0,index.value).reduce((sum,item) => sum + item.answers.length, 0) + blank.value
+    const data = await api(path + '/quiz/answer', {run:run.value, position, answer:mark.symbol})
+    const expected = question.value.answers[blank.value]
+    picks.value.push(data.answer)
+    if (data.correct) score.value++
+    feedback.value = { correct:data.correct, expected, why:marks.find(m => m.symbol === expected).why }
+  } catch(e) { error.value = e.message } finally { busy.value = false }
 }
 function next() {
   if (!feedback.value) return
@@ -62,7 +70,7 @@ function next() {
   index.value++; blank.value = 0; picks.value = []; feedback.value = null
 }
 function restart() {
-  order.value = [...bank]; index.value = 0; blank.value = 0; picks.value = []; feedback.value = null; score.value = 0; correctSentences.value = 0; finished.value = false
+  order.value = [...bank]; index.value = 0; blank.value = 0; picks.value = []; feedback.value = null; score.value = 0; correctSentences.value = 0; finished.value = false; begin()
 }
 </script>
 <template>
@@ -70,7 +78,8 @@ function restart() {
     <section class="panel stack">
       <header class="split"><h1>جشن نشانه‌های نگارشی</h1><router-link :to="path">بازگشت</router-link></header>
       <p v-if="error" class="notice error" role="alert">{{ error }}</p>
-      <q-spinner v-else-if="!ready" size="2rem" />
+      <q-spinner v-if="!ready && busy" size="2rem" />
+      <q-btn v-else-if="!ready" color="primary" label="شروع دوباره" @click="begin" />
       <template v-else>
         <img :src="picture" alt="" class="hero" />
         <template v-if="!finished">
@@ -81,7 +90,7 @@ function restart() {
             <template v-for="(part,i) in question.parts" :key="i">{{ part }}<span v-if="i < question.answers.length" class="blank" :class="{ active: i === blank && !feedback, right: i <= blank && picks[i] === question.answers[i], corrected: i <= blank && picks[i] !== undefined && picks[i] !== question.answers[i] }">{{ picks[i] !== undefined ? question.answers[i] : '…' }}</span></template>
           </div>
           <div class="marks" aria-label="نشانه‌های نگارشی">
-            <button v-for="mark in marks" :key="mark.symbol" :disabled="!!feedback" :class="{ chosen: feedback && picks[blank] === mark.symbol, answer: feedback && feedback.expected === mark.symbol }" @click="choose(mark)">
+            <button v-for="mark in marks" :key="mark.symbol" :disabled="!!feedback || busy" :class="{ chosen: feedback && picks[blank] === mark.symbol, answer: feedback && feedback.expected === mark.symbol }" @click="choose(mark)">
               <strong>{{ mark.symbol }}</strong><span>{{ mark.name }}</span>
             </button>
           </div>

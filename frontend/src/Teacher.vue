@@ -2,6 +2,7 @@
 import { defineAsyncComponent, computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
 import Reports from './Reports.vue'
+import SkillReports from './SkillReports.vue'
 const LabReports = defineAsyncComponent(() => import('./LabReports.vue'))
 const MapLevels = defineAsyncComponent(() => import('./MapLevels.vue'))
 
@@ -14,6 +15,7 @@ const menuTitles = {
   students: 'دانش‌آموزها',
   worksheet: 'ساخت برگه تمرین',
   reports: 'گزارش پیشرفت',
+  skills: 'کارنامه مهارت‌ها و امتیازات',
   map: 'مرحله‌های نقشه‌خوانی',
   lab: 'آزمایشگاه ریاضی',
   history: 'مدیریت سابقه بازی‌ها',
@@ -32,6 +34,7 @@ const phraseHasInvalidCharacters = computed(() => /[^ابپتثجچحخدذرز�
 const phraseInvalid = computed(() => phraseTooLong.value || phraseHasInvalidCharacters.value)
 const sheet = ref(null)
 const reports = ref([])
+const skillReports = ref([])
 let poll
 
 async function run(task) {
@@ -58,6 +61,7 @@ async function open(page) {
   await run(async () => {
     if (page === 'students' || page === 'history') students.value = await api('/students')
     if (page === 'reports') reports.value = await api('/reports')
+    if (page === 'skills') skillReports.value = await api('/skill-reports')
   })
 }
 
@@ -102,6 +106,7 @@ function confirmAction() {
     }
     confirmation.value = null
     reports.value = []
+    skillReports.value = []
     students.value = await api('/students')
   })
 }
@@ -160,6 +165,7 @@ async function checkSheet() {
         <button @click="open('worksheet')"><strong>ساخت برگه تمرین</strong><span>جمله مخفی با ضرب و تقسیم</span></button>
         <button @click="open('map')"><strong>نقشه‌خوانی</strong><span>ساخت مرحله و دیدن رکوردها</span></button>
         <button @click="open('lab')"><strong>آزمایشگاه ریاضی</strong><span>گزارش کسرها و تقسیم و لینک آموزش</span></button>
+        <button @click="open('skills')"><strong>کارنامه مهارت‌ها و امتیازات</strong><span>امتیاز کل و مهارت در همه بازی‌ها</span></button>
         <button @click="open('reports')"><strong>گزارش پیشرفت</strong><span>عملکرد کلاس و هر دانش‌آموز</span></button>
         <button @click="open('history')"><strong>مدیریت سابقه بازی‌ها</strong><span>پاک کردن سابقه یک دانش‌آموز یا کل کلاس</span></button>
       </div>
@@ -185,7 +191,7 @@ async function checkSheet() {
       <section v-if="screen === 'history'" class="stack">
         <div class="panel stack">
           <h2>شروع دوباره بازی‌ها</h2>
-          <p>سابقه ضرب، آزمایشگاه ریاضی و رکوردهای نقشه‌خوانی پاک می‌شوند. اطلاعات دانش‌آموزان، برگه‌های تمرین و مرحله‌های نقشه‌خوانی حفظ می‌شوند.</p>
+          <p>سابقه ضرب، آزمایشگاه ریاضی، علوم، نگارش و رکوردهای نقشه‌خوانی پاک می‌شوند. اطلاعات دانش‌آموزان، برگه‌های تمرین و مرحله‌های نقشه‌خوانی حفظ می‌شوند.</p>
           <q-btn color="negative" label="پاک کردن سابقه کل کلاس" :disable="busy || !!confirmation || !students.length" @click="requestReset()" />
         </div>
         <article v-for="item in students" :key="item.id" class="panel split">
@@ -235,6 +241,7 @@ async function checkSheet() {
       </section>
       <LabReports v-if="screen === 'lab'" />
       <MapLevels v-if="screen === 'map'" />
+      <SkillReports v-if="screen === 'skills'" :students="skillReports" :busy="busy" />
       <Reports v-if="screen === 'reports'" :students="reports" :busy="busy" />
     </template>
   </main>
