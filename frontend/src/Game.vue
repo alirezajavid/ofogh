@@ -5,6 +5,8 @@ import { api, fa } from './api'
 import StudentWelcome from './StudentWelcome.vue'
 import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
+import predictionPicture from './assets/game-prediction.svg'
+import energyPicture from './assets/game-energy.svg'
 import fractionPicture from './assets/game-fractions.svg'
 
 const props = defineProps({ token: String })
@@ -12,6 +14,9 @@ const router = useRouter()
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null)
 const round = ref(null)
+const roundTotal = ref(0)
+const level = ref(1)
+const roundMessage = ref('')
 const question = ref(null)
 const duration = 10000
 const remaining = ref(0)
@@ -52,6 +57,10 @@ async function next() {
   feedback.value = null
   input.value = ''
   if (data.finished) {
+    if (data.progress) {
+      player.value.progress = data.progress
+      roundMessage.value = data.progress.complete ? 'آفرین! همه پایه‌ها را یاد گرفتی!' : data.progress.level > level.value ? 'تبریک! مرحله بعدی باز شد!' : 'آفرین! برای تسلط کامل یک دور دیگر تمرین کن.'
+    }
     round.value = null
     question.value = null
     return
@@ -79,7 +88,11 @@ function openMap() {
 }
 function start() {
   perform(async () => {
-    round.value = (await api(path + '/start', {})).round
+    const data = await api(path + '/start', {})
+    round.value = data.round
+    roundTotal.value = data.total
+    level.value = data.level
+    roundMessage.value = ''
     await next()
   })
 }
@@ -105,6 +118,7 @@ function stop() {
     clearTimers()
     await api(path + '/stop', { round: round.value })
     round.value = question.value = feedback.value = null
+    player.value = await api(path)
   })
 }
 function retry() {
@@ -124,11 +138,19 @@ function retry() {
         <h1>سلام، {{ player.nickname }}!</h1>
         <strong class="score">{{ fa(player.score) }} امتیاز</strong>
       </header>
+      <p v-if="roundMessage" class="notice" role="status">{{ roundMessage }}</p>
+      <div v-if="player.progress" class="stage-grid" aria-label="مراحل جدول ضرب">
+        <div v-for="stage in player.progress.stages" :key="stage.level" class="stage-card" :class="{ locked: stage.level > player.progress.level && !player.progress.complete }">
+          <strong>{{ stage.mastered === stage.total ? '⭐' : stage.level > player.progress.level ? '🔒' : '🌱' }} ضرب {{ stage.factors.map(fa).join(' و ') }}</strong>
+          <progress :value="stage.mastered" :max="stage.total"></progress>
+          <small>{{ fa(stage.mastered) }} از {{ fa(stage.total) }} ضرب</small>
+        </div>
+      </div>
       <div class="game-choices">
         <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="start">
           <img :src="mathPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">بازی ضرب</span>
-          <span class="game-choice-caption">{{ busy ? 'در حال شروع بازی…' : 'با عددها دوست شو!' }}</span>
+          <span class="game-choice-caption">{{ busy ? 'در حال شروع بازی…' : 'مرحله به مرحله با عددها دوست شو!' }}</span>
         </button>
         <button type="button" class="game-choice game-choice-map" :disabled="busy" @click="openMap">
           <img :src="mapPicture" alt="" width="480" height="300" />
@@ -140,13 +162,23 @@ function retry() {
           <span class="game-choice-title">بازی کسرها</span>
           <span class="game-choice-caption">با پیتزا، شکلات و رنگ‌آمیزی یاد بگیر!</span>
         </a>
+        <router-link class="game-choice game-choice-science" :to="path + '/science/prediction'">
+          <img :src="predictionPicture" alt="" width="480" height="300" />
+          <span class="game-choice-title">کارآگاه کوچک علوم</span>
+          <span class="game-choice-caption">حدس بزن، پیش‌بینی کن، آزمایش کن!</span>
+        </router-link>
+        <router-link class="game-choice game-choice-science" :to="path + '/science/energy'">
+          <img :src="energyPicture" alt="" width="480" height="300" />
+          <span class="game-choice-title">ماجراجویی انرژی</span>
+          <span class="game-choice-caption">انرژی از کجا می‌آید و به چه تبدیل می‌شود؟</span>
+        </router-link>
       </div>
     </section>
     <section v-else-if="round" class="stack">
       <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
       <div class="split round-controls">
         <q-btn flat label="توقف بازی" :disable="busy" @click="stop" />
-        <span v-if="question">سؤال {{ fa(question.position) }} از ۵۸</span>
+        <span v-if="question">مرحله {{ fa(level) }} | سؤال {{ fa(question.position) }} از {{ fa(roundTotal) }}</span>
         <strong class="score">{{ fa(player.score) }} امتیاز</strong>
       </div>
       <q-btn v-if="error" color="primary" label="ادامه بازی" :disable="busy" @click="retry" />
@@ -166,6 +198,7 @@ function retry() {
         <div class="keypad" dir="ltr">
           <button v-for="digit in [1,2,3,4,5,6,7,8,9]" :key="digit" :disabled="busy || !!feedback" @click="press(digit)">{{ fa(digit) }}</button>
           <button class="zero" :disabled="busy || !!feedback" @click="press(0)">۰</button>
+          <button aria-label="ثبت پاسخ" :disabled="busy || !!feedback || !input || !remaining" @click="submit(Number(input))">✓</button>
           <button aria-label="پاک کردن رقم" :disabled="busy || !!feedback" @click="press('back')">⌫</button>
         </div>
       </template>
@@ -174,6 +207,11 @@ function retry() {
 </template>
 
 <style scoped>
+.stage-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+.stage-card { background:#fff4d8; border-radius:1rem; padding:.6rem; display:grid; gap:.3rem; text-align:center; }
+.stage-card progress { width:100%; accent-color:#568c55; }
+.stage-card.locked { opacity:.65; }
+.game-choice-science { background:#e4f4ff; color:#24576b; }
 .game-greeting { text-align: start; }
 .game-greeting h1 { margin: 0; }
 .game-greeting .score, .round-controls .score { flex-shrink: 0; white-space: nowrap; }
