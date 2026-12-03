@@ -77,11 +77,27 @@ function logout() {
 
 function saveStudent() {
   run(async () => {
-    const { id, ...data } = student.value
+    const { id, first_name, last_name, nickname } = student.value
+    const data = { first_name, last_name, nickname }
     await api(id ? '/students/' + id : '/students', data, id ? 'PUT' : 'POST')
     student.value = blank()
     students.value = await api('/students')
   })
+}
+
+function playLink(item) {
+  return new URL(item.play_url, window.location.origin).href
+}
+
+async function copyPlayLink(item) {
+  success.value = ''
+  error.value = ''
+  try {
+    await navigator.clipboard.writeText(playLink(item))
+    success.value = 'لینک بازی ' + item.first_name + ' کپی شد.'
+  } catch {
+    error.value = 'کپی خودکار ممکن نیست. لینک را از کادر زیر انتخاب و کپی کنید.'
+  }
 }
 
 function requestDelete(item) {
@@ -180,12 +196,23 @@ async function checkSheet() {
           <q-btn type="submit" color="primary" label="ذخیره" :loading="busy" />
           <q-btn v-if="student.id" flat label="انصراف" @click="student = blank()" />
         </form>
-        <article v-for="item in students" :key="item.id" class="panel split">
+        <article v-for="item in students" :key="item.id" class="panel stack">
+          <div class="split">
           <div><strong>{{ item.first_name }} {{ item.last_name }}</strong><div>{{ item.nickname }}</div></div>
           <div class="student-actions">
             <q-btn outline color="primary" label="ویرایش" :disable="busy || !!confirmation" @click="student = { ...item }" />
             <q-btn outline color="negative" label="حذف" :disable="busy || !!confirmation" @click="requestDelete(item)" />
           </div>
+          </div>
+          <template v-if="item.play_url">
+            <label class="student-link">لینک اختصاصی بازی
+              <input :value="playLink(item)" readonly dir="ltr" @focus="$event.target.select()" />
+            </label>
+            <div class="student-actions">
+              <q-btn outline color="primary" label="کپی لینک" @click="copyPlayLink(item)" />
+              <q-btn color="primary" label="ورود به بازی" :href="item.play_url" target="_blank" rel="noopener noreferrer" />
+            </div>
+          </template>
         </article>
       </section>
       <section v-if="screen === 'history'" class="stack">
@@ -248,6 +275,8 @@ async function checkSheet() {
 </template>
 
 <style scoped>
+.student-link { display:grid; gap:.3rem; }
+.student-link input { width:100%; min-width:0; border:1px solid #b5c5c6; border-radius:.6rem; padding:.65rem; font:inherit; font-size:.85rem; background:white; color:#243c3b; }
 .student-actions { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:flex-end; }
 .destructive-confirm { border:2px solid #c86a6a; margin-bottom:1rem; }
 </style>

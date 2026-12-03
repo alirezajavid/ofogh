@@ -51,7 +51,11 @@ class TeacherController extends Controller
 
     public function students(Request $request): array
     {
-        return $this->roster($request)->orderBy('last_name')->get(['id', 'first_name', 'last_name', 'nickname'])->all();
+        return $this->roster($request)->orderBy('last_name')->get(['id', 'first_name', 'last_name', 'nickname', 'token'])->map(function ($student) {
+            $student->play_url = '/play/'.$student->token;
+            unset($student->token);
+            return $student;
+        })->all();
     }
 
     public function saveStudent(Request $request, ?int $id = null): array
