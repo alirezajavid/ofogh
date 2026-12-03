@@ -11,6 +11,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', component: Teacher },
+    { path: '/play/:token/punctuation', component: () => import('./PunctuationGame.vue'), props: true },
     { path: '/play/:token/science/:kind', component: () => import('./ScienceGame.vue'), props: true },
     { path: '/play/:token/lab', component: () => import('./MathLab.vue'), props: true },
     { path: '/play/:token/map', component: () => import('./MapGame.vue'), props: true },

@@ -7,6 +7,7 @@ import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
 import predictionPicture from './assets/game-prediction.svg'
 import energyPicture from './assets/game-energy.svg'
+import punctuationPicture from './assets/game-punctuation.svg'
 import fractionPicture from './assets/game-fractions.svg'
 
 const props = defineProps({ token: String })
@@ -14,6 +15,7 @@ const router = useRouter()
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null)
 const round = ref(null)
+const showStages = ref(false)
 const roundTotal = ref(0)
 const level = ref(1)
 const roundMessage = ref('')
@@ -133,24 +135,16 @@ function retry() {
   <main class="layout player child-layout" :inert="showWelcome">
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!player && !error" size="2rem" />
-    <section v-else-if="player && !round" class="panel stack game-start">
+    <section v-else-if="player && !round && !showStages" class="panel stack game-start">
       <header class="split game-greeting">
         <h1>سلام، {{ player.nickname }}!</h1>
         <strong class="score">{{ fa(player.score) }} امتیاز</strong>
       </header>
-      <p v-if="roundMessage" class="notice" role="status">{{ roundMessage }}</p>
-      <div v-if="player.progress" class="stage-grid" aria-label="مراحل جدول ضرب">
-        <div v-for="stage in player.progress.stages" :key="stage.level" class="stage-card" :class="{ locked: stage.level > player.progress.level && !player.progress.complete }">
-          <strong>{{ stage.mastered === stage.total ? '⭐' : stage.level > player.progress.level ? '🔒' : '🌱' }} ضرب {{ stage.factors.map(fa).join(' و ') }}</strong>
-          <progress :value="stage.mastered" :max="stage.total"></progress>
-          <small>{{ fa(stage.mastered) }} از {{ fa(stage.total) }} ضرب</small>
-        </div>
-      </div>
       <div class="game-choices">
-        <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="start">
+        <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="showStages = true">
           <img :src="mathPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">بازی ضرب</span>
-          <span class="game-choice-caption">{{ busy ? 'در حال شروع بازی…' : 'مرحله به مرحله با عددها دوست شو!' }}</span>
+          <span class="game-choice-caption">مرحله به مرحله با عددها دوست شو!</span>
         </button>
         <button type="button" class="game-choice game-choice-map" :disabled="busy" @click="openMap">
           <img :src="mapPicture" alt="" width="480" height="300" />
@@ -172,6 +166,24 @@ function retry() {
           <span class="game-choice-title">ماجراجویی انرژی</span>
           <span class="game-choice-caption">انرژی از کجا می‌آید و به چه تبدیل می‌شود؟</span>
         </router-link>
+        <router-link class="game-choice game-choice-literature" :to="path + '/punctuation'">
+          <img :src="punctuationPicture" alt="" width="480" height="300" />
+          <span class="game-choice-title">بازی نشانه‌های نگارشی</span>
+          <span class="game-choice-caption">با نشانه‌ها جمله‌ها را کامل کن!</span>
+        </router-link>
+      </div>
+    </section>
+    <section v-else-if="player && !round && showStages" class="panel stack">
+      <header class="split"><h1>مراحل بازی ضرب</h1><q-btn flat label="بازگشت" :disable="busy" @click="showStages = false" /></header>
+      <p>مرحله باز را انتخاب کن. با یادگیری کامل هر مرحله، مرحله بعدی باز می‌شود.</p>
+      <p v-if="roundMessage" class="notice" role="status">{{ roundMessage }}</p>
+      <div v-if="player.progress" class="stage-grid" aria-label="مراحل جدول ضرب">
+        <button v-for="stage in player.progress.stages" :key="stage.level" type="button" class="stage-card" :class="{ locked: stage.level > player.progress.level && !player.progress.complete }" :disabled="busy || stage.level !== player.progress.level" @click="start">
+          <strong>{{ stage.mastered === stage.total ? '⭐' : stage.level > player.progress.level ? '🔒' : '🌱' }} ضرب {{ stage.factors.map(fa).join(' و ') }}</strong>
+          <progress :value="stage.mastered" :max="stage.total"></progress>
+          <small>{{ fa(stage.mastered) }} از {{ fa(stage.total) }} ضرب</small>
+          <small v-if="stage.level === player.progress.level">{{ player.progress.complete ? 'مرور دوباره' : 'شروع تمرین' }}</small>
+        </button>
       </div>
     </section>
     <section v-else-if="round" class="stack">
@@ -208,9 +220,12 @@ function retry() {
 
 <style scoped>
 .stage-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
-.stage-card { background:#fff4d8; border-radius:1rem; padding:.6rem; display:grid; gap:.3rem; text-align:center; }
+.stage-card { border:2px solid #e8cf91; color:#49345d; font:inherit; cursor:pointer; background:#fff4d8; border-radius:1rem; padding:.6rem; display:grid; gap:.3rem; text-align:center; }
 .stage-card progress { width:100%; accent-color:#568c55; }
+.stage-card:disabled { cursor:default; }
 .stage-card.locked { opacity:.65; }
+.stage-card:not(:disabled) { border-color:#568c55; box-shadow:0 3px 0 #c6dfbd; }
+.game-choice-literature { background:#fce6ed; color:#76415b; }
 .game-choice-science { background:#e4f4ff; color:#24576b; }
 .game-greeting { text-align: start; }
 .game-greeting h1 { margin: 0; }
