@@ -24,6 +24,9 @@ Route::prefix('api')->group(function () {
         Route::post('logout', [TeacherController::class, 'logout']);
         Route::get('students', [TeacherController::class, 'students']);
         Route::post('students', [TeacherController::class, 'saveStudent']);
+        Route::delete('students/history', [TeacherController::class, 'resetHistory']);
+        Route::delete('students/{id}/history', [TeacherController::class, 'resetHistory'])->whereNumber('id');
+        Route::delete('students/{id}', [TeacherController::class, 'deleteStudent'])->whereNumber('id');
         Route::put('students/{id}', [TeacherController::class, 'saveStudent'])->whereNumber('id');
         Route::post('worksheets', [TeacherController::class, 'makeWorksheet'])->middleware('throttle:8,1');
         Route::get('worksheets/{id}', [TeacherController::class, 'worksheet'])->whereNumber('id');

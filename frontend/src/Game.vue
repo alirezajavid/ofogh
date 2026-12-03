@@ -242,8 +242,7 @@ function retry() {
 }
 .game-choice-math { background: #f9eaff; }
 .game-choice-map { background: #e6f9ee; color: #24574e; box-shadow: 0 4px 0 #c5e3d4, 0 7px 16px #315c4819; }
-.game-choice-fractions { background: #fff3d8; color: #70452d; box-shadow: 0 4px 0 #e9d4a9, 0 7px 16px #71518419; grid-column: 1 / -1; }
-.game-choice-fractions img { max-width: 280px; }
+.game-choice-fractions { background: #fff3d8; color: #70452d; box-shadow: 0 4px 0 #e9d4a9, 0 7px 16px #71518419;  }
 .game-choice img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: contain; }
 .game-choice-title { display: block; font-size: clamp(1.05rem, 4vw, 1.4rem); line-height: 1.5; font-weight: 800; margin-top: .35rem; padding-inline: .25rem; }
 .game-choice-caption { display: block; padding: 0 .3rem; font-size: .85rem; line-height: 1.5; }

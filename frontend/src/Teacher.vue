@@ -16,9 +16,12 @@ const menuTitles = {
   reports: 'گزارش پیشرفت',
   map: 'مرحله‌های نقشه‌خوانی',
   lab: 'آزمایشگاه ریاضی',
+  history: 'مدیریت سابقه بازی‌ها',
 }
 const login = ref({ username: '', password: '' })
 const students = ref([])
+const confirmation = ref(null)
+const success = ref('')
 const blank = () => ({ first_name: '', last_name: '', nickname: '' })
 const student = ref(blank())
 const options = ref({ phrase: '', multiply_percent: 40, bases: [2, 3, 4, 5, 6, 7, 8, 9], dividend_min: 10, dividend_max: 99, divisor_min: 2, divisor_max: 9 })
@@ -49,9 +52,11 @@ onMounted(async () => {
 onUnmounted(() => clearTimeout(poll))
 
 async function open(page) {
+  confirmation.value = null
+  success.value = ''
   screen.value = page
   await run(async () => {
-    if (page === 'students') students.value = await api('/students')
+    if (page === 'students' || page === 'history') students.value = await api('/students')
     if (page === 'reports') reports.value = await api('/reports')
   })
 }
@@ -71,6 +76,32 @@ function saveStudent() {
     const { id, ...data } = student.value
     await api(id ? '/students/' + id : '/students', data, id ? 'PUT' : 'POST')
     student.value = blank()
+    students.value = await api('/students')
+  })
+}
+
+function requestDelete(item) {
+  success.value = ''
+  confirmation.value = { type: 'delete', id: item.id, name: item.first_name + ' ' + item.last_name }
+}
+function requestReset(item = null) {
+  success.value = ''
+  confirmation.value = { type: 'reset', id: item?.id, name: item ? item.first_name + ' ' + item.last_name : 'تمام دانش‌آموزان کلاس' }
+}
+function confirmAction() {
+  if (busy.value || !confirmation.value) return
+  const action = confirmation.value
+  run(async () => {
+    if (action.type === 'delete') {
+      await api('/students/' + action.id, { confirm: true }, 'DELETE')
+      if (student.value.id === action.id) student.value = blank()
+      success.value = 'دانش‌آموز با موفقیت حذف شد.'
+    } else {
+      await api(action.id ? '/students/' + action.id + '/history' : '/students/history', { confirm: true }, 'DELETE')
+      success.value = 'سابقه بازی‌ها پاک شد.'
+    }
+    confirmation.value = null
+    reports.value = []
     students.value = await api('/students')
   })
 }
@@ -103,9 +134,19 @@ async function checkSheet() {
     <header v-if="ready && teacher" class="bar">
       <h1 class="q-ma-none">{{ screen === 'home' ? 'سلام، ' + teacher.name : menuTitles[screen] }}</h1>
       <q-btn v-if="screen === 'home'" flat no-caps label="خروج" :disable="busy" @click="logout" />
-      <q-btn v-else flat no-caps label="بازگشت" @click="open('home')" />
+      <q-btn v-else flat no-caps label="بازگشت" :disable="busy" @click="open('home')" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
+    <p v-if="success" class="notice" role="status">{{ success }}</p>
+    <section v-if="confirmation && teacher" class="panel stack destructive-confirm" role="alert">
+      <h2>{{ confirmation.type === 'delete' ? 'تأیید حذف دانش‌آموز' : 'تأیید پاک کردن سابقه بازی‌ها' }}</h2>
+      <strong>{{ confirmation.name }}</strong>
+      <p v-if="confirmation.type === 'delete'">نام، لینک ورود و تمام سابقه بازی‌های این دانش‌آموز حذف خواهد شد.</p>
+      <p v-else>امتیازها، رکوردها و پیشرفت بازی‌ها پاک می‌شوند. نام دانش‌آموزان و لینک ورودشان باقی می‌ماند.</p>
+      <p><strong>این کار قابل بازگشت نیست.</strong></p>
+      <q-btn color="negative" :label="confirmation.type === 'delete' ? 'بله، دانش‌آموز حذف شود' : 'بله، سابقه پاک شود'" :loading="busy" @click="confirmAction" />
+      <q-btn outline color="primary" label="انصراف" :disable="busy" @click="confirmation = null" />
+    </section>
     <q-spinner v-if="!ready" size="2rem" />
     <form v-else-if="!teacher" class="panel login stack" @submit.prevent="run(async () => { teacher = (await api('/login', login)).teacher; login.password = '' })">
       <h1>ورود معلم</h1>
@@ -115,11 +156,12 @@ async function checkSheet() {
     </form>
     <section v-else-if="screen === 'home'">
       <div class="navigation">
-        <button @click="open('students')"><strong>دانش‌آموزها</strong><span>افزودن و ویرایش فهرست کلاس</span></button>
+        <button @click="open('students')"><strong>دانش‌آموزها</strong><span>افزودن، ویرایش و حذف دانش‌آموز</span></button>
         <button @click="open('worksheet')"><strong>ساخت برگه تمرین</strong><span>جمله مخفی با ضرب و تقسیم</span></button>
         <button @click="open('map')"><strong>نقشه‌خوانی</strong><span>ساخت مرحله و دیدن رکوردها</span></button>
         <button @click="open('lab')"><strong>آزمایشگاه ریاضی</strong><span>گزارش کسرها و تقسیم و لینک آموزش</span></button>
         <button @click="open('reports')"><strong>گزارش پیشرفت</strong><span>عملکرد کلاس و هر دانش‌آموز</span></button>
+        <button @click="open('history')"><strong>مدیریت سابقه بازی‌ها</strong><span>پاک کردن سابقه یک دانش‌آموز یا کل کلاس</span></button>
       </div>
     </section>
     <template v-else>
@@ -134,7 +176,21 @@ async function checkSheet() {
         </form>
         <article v-for="item in students" :key="item.id" class="panel split">
           <div><strong>{{ item.first_name }} {{ item.last_name }}</strong><div>{{ item.nickname }}</div></div>
-          <q-btn outline color="primary" label="ویرایش" @click="student = { ...item }" />
+          <div class="student-actions">
+            <q-btn outline color="primary" label="ویرایش" :disable="busy || !!confirmation" @click="student = { ...item }" />
+            <q-btn outline color="negative" label="حذف" :disable="busy || !!confirmation" @click="requestDelete(item)" />
+          </div>
+        </article>
+      </section>
+      <section v-if="screen === 'history'" class="stack">
+        <div class="panel stack">
+          <h2>شروع دوباره بازی‌ها</h2>
+          <p>سابقه ضرب، آزمایشگاه ریاضی و رکوردهای نقشه‌خوانی پاک می‌شوند. اطلاعات دانش‌آموزان، برگه‌های تمرین و مرحله‌های نقشه‌خوانی حفظ می‌شوند.</p>
+          <q-btn color="negative" label="پاک کردن سابقه کل کلاس" :disable="busy || !!confirmation || !students.length" @click="requestReset()" />
+        </div>
+        <article v-for="item in students" :key="item.id" class="panel split">
+          <div><strong>{{ item.first_name }} {{ item.last_name }}</strong><div>{{ item.nickname }}</div></div>
+          <q-btn outline color="negative" label="پاک کردن سابقه" :disable="busy || !!confirmation" @click="requestReset(item)" />
         </article>
       </section>
       <section v-if="screen === 'worksheet'" class="stack">
@@ -183,3 +239,8 @@ async function checkSheet() {
     </template>
   </main>
 </template>
+
+<style scoped>
+.student-actions { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:flex-end; }
+.destructive-confirm { border:2px solid #c86a6a; margin-bottom:1rem; }
+</style>
