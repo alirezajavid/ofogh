@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\RenderWorksheet;
 use App\Services\Puzzle;
+use App\Services\GameScores;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -89,7 +90,7 @@ class TeacherController extends Controller
             }
             $ids = $roster->orderBy('id')->lockForUpdate()->pluck('id');
             abort_if($id !== null && $ids->isEmpty(), 404);
-            foreach (['rounds', 'map_runs', 'lab_questions'] as $table) {
+            foreach (['rounds', 'map_runs', 'lab_questions', 'quiz_runs'] as $table) {
                 DB::table($table)->whereIn('student_id', $ids)->delete();
             }
             return ['reset' => true, 'students' => $ids->count()];
@@ -136,6 +137,11 @@ class TeacherController extends Controller
         abort_unless($this->ownedWorksheet($request, $id)->status === 'ready', 404);
 
         return Storage::disk('local')->download("worksheets/$id.pdf", "ofogh-$id.pdf");
+    }
+
+    public function skillReports(Request $request): array
+    {
+        return GameScores::forStudents($this->students($request), $request->user()->id);
     }
 
     public function reports(Request $request): array

@@ -138,7 +138,7 @@ function retry() {
     <section v-else-if="player && !round && !showStages" class="panel stack game-start">
       <header class="split game-greeting">
         <h1>سلام، {{ player.nickname }}!</h1>
-        <strong class="score">{{ fa(player.score) }} امتیاز</strong>
+        <strong class="score">{{ fa(player.score) }} امتیاز کل</strong>
       </header>
       <div class="game-choices">
         <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="showStages = true">

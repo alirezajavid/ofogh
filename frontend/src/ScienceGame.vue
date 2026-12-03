@@ -1,6 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { fa } from './api'
+import { computed, ref, watch, onMounted } from 'vue'
+import { api, fa } from './api'
 import predictionPicture from './assets/game-prediction.svg'
 import energyPicture from './assets/game-energy.svg'
 const props = defineProps({ token: String, kind: String })
@@ -30,9 +30,26 @@ const isEnergy = computed(() => props.kind === 'energy')
 const questions = computed(() => isEnergy.value ? energy : prediction)
 const index = ref(0), selected = ref(null), score = ref(0), finished = ref(false)
 const q = computed(() => questions.value[index.value])
-function pick(i) { if (selected.value !== null || finished.value) return; selected.value = i; if(i === q.value[3]) score.value++ }
+const path = '/play/' + encodeURIComponent(props.token)
+const run = ref(null), busy = ref(false), error = ref('')
+async function begin() {
+  if (busy.value) return
+  busy.value = true; error.value = ''; run.value = null
+  try { await api('/session'); run.value = (await api(path + '/quiz/start', { game: isEnergy.value ? 'energy' : 'prediction' })).run }
+  catch(e) { error.value = e.message } finally { busy.value = false }
+}
+async function pick(i) {
+  if (selected.value !== null || finished.value || busy.value || !run.value) return
+  busy.value = true; error.value = ''
+  try {
+    const data = await api(path + '/quiz/answer', {run: run.value, position:index.value, answer:String(i)})
+    selected.value = Number(data.answer)
+    if(data.correct) score.value++
+  } catch(e) { error.value = e.message } finally { busy.value = false }
+}
 function next() { if (selected.value === null) return; if(index.value === questions.value.length - 1) finished.value = true; else { index.value++; selected.value = null } }
-function restart() { index.value = 0; selected.value = null; score.value = 0; finished.value = false }
+function restart() { index.value = 0; selected.value = null; score.value = 0; finished.value = false; begin() }
+onMounted(begin)
 watch(() => props.kind, restart)
 </script>
 <template>
@@ -41,12 +58,15 @@ watch(() => props.kind, restart)
       <header class="split"><h1>{{ isEnergy ? 'ماجراجویی انرژی' : 'کارآگاه کوچک علوم' }}</h1><router-link :to="'/play/' + encodeURIComponent(token)">بازگشت</router-link></header>
       <img class="hero" :src="isEnergy ? energyPicture : predictionPicture" alt="" />
       <p>{{ isEnergy ? 'بیا کشف کنیم انرژی چطور از شکلی به شکل دیگر تبدیل می‌شود.' : 'حدس بدون شاهد با پیش‌بینی بر اساس شواهد فرق دارد. پیش‌بینی را با آزمایش بررسی می‌کنیم.' }}</p>
-      <template v-if="!finished">
+      <p v-if="error" class="notice error" role="alert">{{ error }}</p>
+      <q-spinner v-if="busy && !run" size="2rem" />
+      <q-btn v-else-if="!run" color="primary" label="شروع دوباره" @click="begin" />
+      <template v-else-if="!finished">
         <div class="split"><span>مرحله {{ fa(index + 1) }} از {{ fa(questions.length) }}</span><strong>⭐ {{ fa(score) }}</strong></div>
         <progress :value="index + (selected !== null ? 1 : 0)" :max="questions.length"></progress>
         <div class="scene" aria-hidden="true">{{ q[0] }}</div>
         <h2>{{ q[1] }}</h2>
-        <button v-for="(option,i) in q[2]" :key="i" class="option" :class="{ correct: selected !== null && i === q[3], wrong: selected === i && i !== q[3] }" :disabled="selected !== null" @click="pick(i)">{{ option }}</button>
+        <button v-for="(option,i) in q[2]" :key="i" class="option" :class="{ correct: selected !== null && i === q[3], wrong: selected === i && i !== q[3] }" :disabled="selected !== null || busy" @click="pick(i)">{{ option }}</button>
         <div v-if="selected !== null" class="explanation" role="status"><strong>{{ selected === q[3] ? 'آفرین دانشمند کوچک! ⭐' : 'بیا با هم کشف کنیم!' }}</strong><p>{{ q[4] }}</p></div>
         <q-btn v-if="selected !== null" color="primary" label="ادامه ماجراجویی" @click="next" />
       </template>
