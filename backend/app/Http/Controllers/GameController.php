@@ -20,13 +20,37 @@ class GameController extends Controller
         $student = $this->student($token);
         $score = $this->history($student->id)->where('outcome', 'correct')->count();
 
-        return ['nickname' => $student->nickname, 'score' => $score];
+        return ['nickname' => $student->nickname, 'score' => $score, 'progress' => $this->progress($student->id)];
     }
 
     private function history(int $studentId)
     {
         return DB::table('attempts')->join('rounds', 'rounds.id', '=', 'attempts.round_id')
             ->where('rounds.student_id', $studentId);
+    }
+
+    private const STAGES = [[2, 3], [4, 5], [6, 7], [8, 9]];
+
+    private function progress(int $studentId): array
+    {
+        $history = $this->history($studentId)->whereNotNull('outcome')
+            ->orderByDesc('attempts.id')->get(['factor', 'multiplier', 'outcome'])
+            ->groupBy(fn ($a) => "$a->factor:$a->multiplier");
+        $stages = [];
+        foreach (self::STAGES as $index => $factors) {
+            $mastered = 0;
+            foreach ($factors as $factor) {
+                foreach (range(1, 9) as $multiplier) {
+                    $last = $history->get("$factor:$multiplier", collect())->take(2)->pluck('outcome');
+                    if ($last->count() === 2 && $last->every(fn ($o) => $o === 'correct')) {
+                        $mastered++;
+                    }
+                }
+            }
+            $stages[] = ['level' => $index + 1, 'factors' => $factors, 'mastered' => $mastered, 'total' => count($factors) * 9];
+        }
+        $current = collect($stages)->first(fn ($s) => $s['mastered'] < $s['total']);
+        return ['stages' => $stages, 'level' => $current['level'] ?? count(self::STAGES), 'complete' => !$current];
     }
 
     public function start(string $token): array
@@ -38,13 +62,14 @@ class GameController extends Controller
                 ->orderByDesc('attempts.id')->get(['factor', 'multiplier', 'outcome'])->groupBy(fn ($a) => "$a->factor:$a->multiplier");
 
             $review = $fresh = $practiced = [];
-            foreach (range(2, 9) as $factor) {
-                foreach (range(2, 9) as $multiplier) {
-                    if ($factor * $multiplier < 10) {
-                        continue;
-                    }
+            $progress = $this->progress($student->id);
+            foreach (self::STAGES[$progress['level'] - 1] as $factor) {
+                foreach (range(1, 9) as $multiplier) {
                     $previous = $history->get("$factor:$multiplier", collect())->pluck('outcome');
                     $needsReview = $previous->take(2)->contains(fn ($outcome) => $outcome !== 'correct');
+                    if (!$progress['complete'] && $previous->take(2)->count() === 2 && !$needsReview) {
+                        continue;
+                    }
                     $question = compact('factor', 'multiplier') + ['review' => $needsReview];
                     if ($needsReview) {
                         $review[] = $question;
@@ -63,7 +88,7 @@ class GameController extends Controller
                 DB::table('attempts')->insert($question + ['round_id' => $id, 'position' => $index + 1]);
             }
 
-            return ['round' => $id];
+            return ['round' => $id, 'level' => $progress['level'], 'total' => count($review) + count($fresh) + count($practiced)];
         });
     }
 
@@ -89,9 +114,9 @@ class GameController extends Controller
 
     public function next(Request $request, string $token): array
     {
-        return $this->withRound($request, $token, function ($round) {
+        return $this->withRound($request, $token, function ($round, $student) {
             if ($round->ended_at) {
-                return ['finished' => true];
+                return ['finished' => true, 'progress' => $this->progress($student->id)];
             }
             $pending = DB::table('attempts')->where('round_id', $round->id)->whereNull('outcome')->orderBy('position');
             $attempt = $pending->first();
@@ -101,7 +126,7 @@ class GameController extends Controller
             }
             if (!$attempt) {
                 DB::table('rounds')->where('id', $round->id)->update(['ended_at' => now()]);
-                return ['finished' => true];
+                return ['finished' => true, 'progress' => $this->progress($student->id)];
             }
             if (!$attempt->shown_at) {
                 $attempt->shown_at = now()->format('Y-m-d H:i:s.v');
