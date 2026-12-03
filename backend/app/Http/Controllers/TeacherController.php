@@ -69,6 +69,33 @@ class TeacherController extends Controller
         return $data + ['id' => $id];
     }
 
+    public function deleteStudent(Request $request, int $id): array
+    {
+        $request->validate(['confirm' => 'required|accepted']);
+        DB::transaction(function () use ($request, $id) {
+            $student = $this->roster($request)->where('id', $id)->lockForUpdate()->firstOrFail();
+            $this->roster($request)->where('id', $student->id)->delete();
+        });
+        return ['deleted' => true];
+    }
+
+    public function resetHistory(Request $request, ?int $id = null): array
+    {
+        $request->validate(['confirm' => 'required|accepted']);
+        return DB::transaction(function () use ($request, $id) {
+            $roster = $this->roster($request);
+            if ($id !== null) {
+                $roster->where('id', $id);
+            }
+            $ids = $roster->orderBy('id')->lockForUpdate()->pluck('id');
+            abort_if($id !== null && $ids->isEmpty(), 404);
+            foreach (['rounds', 'map_runs', 'lab_questions'] as $table) {
+                DB::table($table)->whereIn('student_id', $ids)->delete();
+            }
+            return ['reset' => true, 'students' => $ids->count()];
+        });
+    }
+
     public function makeWorksheet(Request $request, Puzzle $generator): array
     {
         $data = $request->validate([
