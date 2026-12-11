@@ -20,7 +20,7 @@ class MathLabController extends Controller
         $progress = DB::table('lab_questions')->where('student_id', $student->id)
             ->whereNotNull('completed_at')->selectRaw('skill, COUNT(*) AS completed')
             ->groupBy('skill')->pluck('completed', 'skill');
-        return ['nickname' => $student->nickname, 'skills' => MathLab::SKILLS, 'progress' => $progress];
+        return ['first_name' => $student->first_name, 'nickname' => $student->nickname, 'skills' => MathLab::SKILLS, 'progress' => $progress];
     }
 
     private function state(object $question): array
@@ -72,7 +72,7 @@ class MathLabController extends Controller
     {
         $rules = ['id' => 'required|integer|min:1', 'index' => 'required|integer|min:0'];
         if (!$hint) {
-            $rules += ['answer' => 'present|array|max:24', 'answer.*' => 'integer|between:0,100'];
+            $rules += ['answer' => 'present|array|max:24', 'answer.*' => 'integer|between:0,10000'];
         }
         $data = $request->validate($rules);
         return DB::transaction(function () use ($token, $data, $hint) {

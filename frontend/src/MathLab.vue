@@ -1,14 +1,15 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { api, fa } from './api'
+import AreaTiles from './AreaTiles.vue'
 import FractionShape from './FractionShape.vue'
 
-const props = defineProps({ token: String, division: Boolean })
+const props = defineProps({ token: String, division: Boolean, area: Boolean })
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null), question = ref(null), busy = ref(false), error = ref('')
 const feedback = ref(''), hint = ref(''), model = ref(null)
-const visibleSkills = computed(() => props.division ? ['division'] : ['color'])
-const menuLabel = computed(() => props.division ? 'بازگشت به منوی تقسیم‌ها' : 'بازگشت به منوی کسرها')
+const visibleSkills = computed(() => props.area ? ['area'] : props.division ? ['division'] : ['color'])
+const menuLabel = computed(() => props.area ? 'بازگشت به منوی کاشی‌کاری' : props.division ? 'بازگشت به منوی تقسیم‌ها' : 'بازگشت به منوی کسرها')
 let modelQuestionId = null
 const selected = ref([]), number = ref(''), numerator = ref(''), denominator = ref(''), comparison = ref(null), shares = ref([])
 const step = computed(() => question.value?.step)
@@ -20,7 +21,7 @@ function randomModel(questionId) {
   modelQuestionId = questionId
 }
 const digits = value => String(value).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))
-const integer = value => /^\d+$/.test(digits(value)) && Number(digits(value)) <= 100 ? Number(digits(value)) : null
+const integer = value => /^\d+$/.test(digits(value)) && Number(digits(value)) <= (props.area ? 10000 : 100) ? Number(digits(value)) : null
 const expressionTokens = computed(() => {
   const raw = question.value?.expression || ''
   return (raw.match(/\d+\/\d+|\?\/\d+|\d+\/\?|\d+|[^\s]/g) || []).map(token => {
@@ -34,6 +35,7 @@ const expressionTokens = computed(() => {
 const remaining = computed(() => (step.value?.total || 0) - shares.value.reduce((sum,n) => sum+n, 0))
 const answer = computed(() => {
   switch (step.value?.kind) {
+    case 'area_cut': return integer(number.value) === null ? null : [integer(number.value)]
     case 'cells': return selected.value
     case 'partition':
     case 'number': return integer(number.value) === null ? null : [integer(number.value)]
@@ -81,7 +83,7 @@ function act(isHint) {
     question.value = next
     if (changed) reset()
     if (next.feedback === 'hint') hint.value = next.hint
-    feedback.value = {correct:'آفرین! مرحله بعدی را امتحان کن.', wrong:'هنوز درست نشده. دوباره با دقت امتحان کن؛ اگر خواستی راهنمایی بگیر.', resume:'مرحله ذخیره‌شده بارگذاری شد.', hint:''}[next.feedback] || ''
+    feedback.value = {correct:props.area ? 'آفرین ' + player.value.first_name + '! ادامه بده.' : 'آفرین! مرحله بعدی را امتحان کن.', wrong:'هنوز درست نشده. دوباره با دقت امتحان کن؛ اگر خواستی راهنمایی بگیر.', resume:'مرحله ذخیره‌شده بارگذاری شد.', hint:''}[next.feedback] || ''
     if (next.finished) player.value = await api(path + '/lab')
   })
 }
@@ -91,15 +93,15 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
 <template>
   <main class="layout player math-lab" dir="rtl">
     <header class="lab-header">
-      <div><small>مدرسه افق</small><h1>{{ division ? 'بازی تقسیم‌ها 🍬' : 'بازی رنگ‌آمیزی کسرها 🎨' }}</h1></div>
+      <div><small>مدرسه افق</small><h1>{{ area ? 'کاشی‌کار مدرسه' : division ? 'بازی تقسیم‌ها 🍬' : 'بازی رنگ‌آمیزی کسرها 🎨' }}</h1></div>
       <q-btn flat label="بازگشت" :to="path + '/math'" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="busy && !player" size="2rem" />
     <q-btn v-if="!player && error" label="تلاش دوباره" @click="load" />
     <section v-if="player && !question" class="stack">
-      <h2>سلام {{ player.nickname }}! 🌻</h2>
-      <p>{{ division ? 'آب‌نبات‌ها را به طور مساوی تقسیم کن و باقی‌مانده را پیدا کن!' : 'با رنگ‌آمیزی شکل‌های مختلف، کسرها را یاد بگیر. هر تمرین یک شکل تازه دارد!' }}</p>
+      <h2>سلام {{ area ? player.first_name : player.nickname }}! 🌻</h2>
+      <p>{{ area ? 'حیاط مدرسه را با کاشی‌های رنگی کامل کن!' : division ? 'آب‌نبات‌ها را به طور مساوی تقسیم کن و باقی‌مانده را پیدا کن!' : 'با رنگ‌آمیزی شکل‌های مختلف، کسرها را یاد بگیر. هر تمرین یک شکل تازه دارد!' }}</p>
       <div class="lab-menu">
         <button v-for="skill in visibleSkills" :key="skill" :disabled="busy" @click="start(skill)">
           <strong>{{ player.skills[skill] }}</strong><small>{{ fa(player.progress[skill] || 0) }} تمرین کامل شده</small>
@@ -130,7 +132,8 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
             <span v-else>{{ token.value }}</span>
           </template>
         </div>
-        <h2>{{ step.prompt }}</h2>
+        <h2>{{ area ? player.first_name + ' جان، ' : '' }}{{ step.prompt }}</h2>
+        <AreaTiles v-if="area" :step="step" :selected="integer(number)" @cut="number=String($event)" />
         <FractionShape v-for="(bar,i) in step.bars || []" :key="question.id+'-'+question.index+'-'+i" :parts="bar.parts" :painted="bar.painted" :model="model" />
         <FractionShape v-if="step.kind === 'partition'" :parts="Math.min(15, Math.max(1, integer(number) || 1))" :model="model" />
         <FractionShape v-if="step.kind === 'cells'" :parts="step.parts" :painted="step.painted" :mode="step.mode" :selected="selected" :model="model" :interactive="!busy" @toggle="toggle" />
@@ -154,7 +157,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <div v-if="step.kind === 'partition'" class="lab-models" dir="ltr">
           <button v-for="n in 15" :key="n" :class="{active:integer(number)===n}" :aria-pressed="integer(number)===n" @click="number=String(n)">{{ fa(n) }}</button>
         </div>
-        <q-input v-if="step.kind === 'number'" v-model="number" outlined inputmode="numeric" label="عدد پاسخ" maxlength="3" @keyup.enter="answer && !busy && act(false)" />
+        <q-input v-if="step.kind === 'number'" v-model="number" outlined inputmode="numeric" label="عدد پاسخ"  :maxlength="area ? 4 : 3" @keyup.enter="answer && !busy && act(false)" />
         <div v-if="step.kind === 'fraction'" class="lab-fraction">
           <q-input v-model="numerator" outlined inputmode="numeric" label="صورت" maxlength="3" />
           <div class="lab-fraction-line"></div>

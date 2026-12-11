@@ -17,9 +17,13 @@ class MathLab
         'subtract_different' => 'تفریق کسرهای غیرهم‌مخرج',
         'independent' => 'تمرین بدون شکل',
         'division' => 'تقسیم و باقی‌مانده',
+        'area' => 'ضرب مساحتی',
     ];
 
     public const STAGES = [
+        'area_split' => 'شکستن دهگان و یکان',
+        'area_part' => 'مساحت قطعه',
+        'area_sum' => 'جمع مساحت‌ها',
         'denominator' => 'شناخت مخرج',
         'numerator' => 'شناخت صورت',
         'partition' => 'تقسیم به قسمت‌های مساوی',
@@ -113,6 +117,22 @@ class MathLab
                 $stages[1]['bars'] = [self::bar($d, $n)];
                 $stages[] = $fraction('result', 'ساده‌ترین کسر را بنویس.', intdiv($n, $g), intdiv($d, $g), 'صورت و مخرج دیگر نباید مقسوم‌علیه مشترک بزرگ‌تر از یک داشته باشند.', ['bars' => [self::bar(intdiv($d, $g), intdiv($n, $g))]], true);
                 break;
+            case 'area':
+                $rows = random_int(1, 3) * 10 + random_int(1, 9);
+                $cols = random_int(1, 3) * 10 + random_int(1, 9);
+                $r = intdiv($rows, 10) * 10;
+                $c = intdiv($cols, 10) * 10;
+                $expression = "$rows × $cols";
+                $visual = compact('rows', 'cols');
+                $stages[] = self::step('area_split', 'area_cut', 'روی مرز دهگان ردیف‌ها بزن.', [$r], 'دهگان عدد ردیف‌ها را پیدا کن.', $visual + ['axis' => 'row']);
+                $stages[] = self::step('area_split', 'area_cut', 'حالا روی مرز دهگان ستون‌ها بزن.', [$c], 'دهگان عدد ستون‌ها را پیدا کن.', $visual + ['axis' => 'col', 'rowCut' => $r]);
+                $visual += ['rowCut' => $r, 'colCut' => $c];
+                $parts = [[$r, $c], [$r, $cols-$c], [$rows-$r, $c], [$rows-$r, $cols-$c]];
+                foreach ($parts as $i => [$height, $width]) {
+                    $stages[] = $number('area_part', 'برای قطعه روشن چند کاشی لازم داریم؟', $height*$width, "تعداد ردیف‌ها را در تعداد ستون‌های این قطعه ضرب کن: $height × $width", $visual + ['active' => $i]);
+                }
+                $stages[] = $number('area_sum', 'حالا همه کاشی‌ها را با هم جمع کن.', $rows*$cols, 'چهار حاصل ضرب را با هم جمع کن.', $visual + ['active' => 4]);
+                break;
             case 'division':
                 $groups = random_int(2, 5);
                 $total = $groups * random_int(2, 4) + random_int(0, $groups - 1);
@@ -173,7 +193,7 @@ class MathLab
     public static function correct(array $stage, array $answer): bool
     {
         $expected = $stage['expected'];
-        if (!array_is_list($answer) || array_filter($answer, fn ($v) => !is_int($v) || $v < 0 || $v > 100)) {
+        if (!array_is_list($answer) || array_filter($answer, fn ($v) => !is_int($v) || $v < 0 || $v > ($stage['key'] === 'area_part' || $stage['key'] === 'area_sum' ? 10000 : 100))) {
             return false;
         }
         if ($stage['kind'] === 'cells') {
