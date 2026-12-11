@@ -22,7 +22,7 @@ const path = '/play/' + encodeURIComponent(props.token)
           <img :src="fractionPicture" alt="" />
           <strong>بازی کسرها</strong><span>با پیتزا، شکلات و رنگ‌آمیزی یاد بگیر!</span>
         </router-link>
-        <router-link :to="path + '/math/area'" class="math-card area"><span class="tile-icon" aria-hidden="true">▦</span><strong>کاشی‌کار مدرسه</strong><span>ضرب مساحتی با کاشی‌های رنگی</span></router-link>
+        <router-link :to="path + '/math/area'" class="math-card area"><div class="tile-icon" aria-hidden="true">▦</div><strong>کاشی‌کار مدرسه</strong><span>ضرب مساحتی با کاشی‌های رنگی</span></router-link>
       </div>
     </section>
   </main>
@@ -33,8 +33,8 @@ h1 { margin:0; font-size:clamp(1.2rem,4vw,1.6rem); }
 .math-card { display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:.7rem; border-radius:1.2rem; text-decoration:none; text-align:center; box-shadow:0 4px 0 #d9c5e5; color:#49345d; }
 .multiplication { background:#f6e5ff; }
 .division { background:#e4f7ed; color:#24574e; }
-.area { background:#e4efff; color:#24578a; }
-.tile-icon { font-size:clamp(4rem,14vw,8rem); line-height:1; }
+.area { background:#e4efff; color:#24578a; container-type:inline-size; }
+.tile-icon { width:100%; aspect-ratio:8/5; display:grid; place-items:center; font-size:60cqw; line-height:1; font-family:Arial,sans-serif; }
 .fractions { background:#fff3d8; color:#70452d; }
 .math-card img { width:100%; aspect-ratio:8/5; object-fit:contain; border-radius:.8rem; }
 .math-card strong { font-size:1.3rem; }
