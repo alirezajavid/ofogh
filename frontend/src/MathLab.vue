@@ -92,7 +92,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
   <main class="layout player math-lab" dir="rtl">
     <header class="lab-header">
       <div><small>مدرسه افق</small><h1>{{ division ? 'بازی تقسیم‌ها 🍬' : 'بازی رنگ‌آمیزی کسرها 🎨' }}</h1></div>
-      <q-btn flat :label="division ? 'بازگشت' : 'خانه'" :to="path + (division ? '/math' : '')" />
+      <q-btn flat label="بازگشت" :to="path + '/math'" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="busy && !player" size="2rem" />

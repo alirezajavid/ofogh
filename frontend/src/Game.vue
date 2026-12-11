@@ -7,7 +7,6 @@ import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
 import energyPicture from './assets/game-energy.svg'
 import punctuationPicture from './assets/game-punctuation.svg'
-import fractionPicture from './assets/game-fractions.svg'
 
 const props = defineProps({ token: String, multiplication: Boolean })
 const router = useRouter()
@@ -142,18 +141,13 @@ function retry() {
         <router-link class="game-choice game-choice-math" :to="path + '/math'">
           <img :src="mathPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">بازی ریاضی</span>
-          <span class="game-choice-caption">جدول ضرب و تقسیم‌ها</span>
+          <span class="game-choice-caption">جدول ضرب، تقسیم‌ها و کسرها</span>
         </router-link>
         <button type="button" class="game-choice game-choice-map" :disabled="busy" @click="openMap">
           <img :src="mapPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">نقشه‌خوانی</span>
           <span class="game-choice-caption">با تاکسی به مقصد برس!</span>
         </button>
-        <a class="game-choice game-choice-fractions" :href="path + '/lab'">
-          <img :src="fractionPicture" alt="" width="480" height="300" />
-          <span class="game-choice-title">بازی کسرها</span>
-          <span class="game-choice-caption">با پیتزا، شکلات و رنگ‌آمیزی یاد بگیر!</span>
-        </a>
         <router-link class="game-choice game-choice-science" :to="path + '/science'">
           <img :src="energyPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">کارگاه کوچک علوم</span>
@@ -235,7 +229,6 @@ function retry() {
 }
 .game-choice-math { background: #f9eaff; }
 .game-choice-map { background: #e6f9ee; color: #24574e; box-shadow: 0 4px 0 #c5e3d4, 0 7px 16px #315c4819; }
-.game-choice-fractions { background: #fff3d8; color: #70452d; box-shadow: 0 4px 0 #e9d4a9, 0 7px 16px #71518419;  }
 .game-choice img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: contain; }
 .game-choice-title { display: block; font-size: clamp(1.05rem, 4vw, 1.4rem); line-height: 1.5; font-weight: 800; margin-top: .35rem; padding-inline: .25rem; }
 .game-choice-caption { display: block; padding: 0 .3rem; font-size: .85rem; line-height: 1.5; }

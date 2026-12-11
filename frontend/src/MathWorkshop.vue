@@ -1,6 +1,7 @@
 <script setup>
 import multiplicationPicture from './assets/game-multiplication.svg'
 import divisionPicture from './assets/game-division.svg'
+import fractionPicture from './assets/game-fractions.svg'
 const props = defineProps({ token: String })
 const path = '/play/' + encodeURIComponent(props.token)
 </script>
@@ -17,6 +18,10 @@ const path = '/play/' + encodeURIComponent(props.token)
           <img :src="divisionPicture" alt="" />
           <strong>بازی تقسیم‌ها</strong><span>تقسیم مساوی و پیدا کردن باقی‌مانده</span>
         </router-link>
+        <router-link :to="path + '/math/fractions'" class="math-card fractions">
+          <img :src="fractionPicture" alt="" />
+          <strong>بازی کسرها</strong><span>با پیتزا، شکلات و رنگ‌آمیزی یاد بگیر!</span>
+        </router-link>
       </div>
     </section>
   </main>
@@ -27,6 +32,7 @@ h1 { margin:0; font-size:clamp(1.2rem,4vw,1.6rem); }
 .math-card { display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:.7rem; border-radius:1.2rem; text-decoration:none; text-align:center; box-shadow:0 4px 0 #d9c5e5; color:#49345d; }
 .multiplication { background:#f6e5ff; }
 .division { background:#e4f7ed; color:#24574e; }
+.fractions { background:#fff3d8; color:#70452d; }
 .math-card img { width:100%; aspect-ratio:8/5; object-fit:contain; border-radius:.8rem; }
 .math-card strong { font-size:1.3rem; }
 .math-card span { font-size:.95rem; }
