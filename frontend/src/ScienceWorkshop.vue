@@ -1,4 +1,5 @@
 <script setup>
+import predictionPicture from './assets/game-prediction.svg'
 import energyPicture from './assets/game-energy.svg'
 import electricityPicture from './assets/game-electricity.webp'
 const props = defineProps({ token: String })
@@ -9,6 +10,10 @@ const path = '/play/' + encodeURIComponent(props.token)
     <section class="panel stack">
       <header class="split"><h1>کارگاه کوچک علوم</h1><router-link :to="path">بازگشت</router-link></header>
       <div class="workshop-cards">
+        <router-link :to="path + '/science/prediction'" class="workshop-card prediction">
+          <img :src="predictionPicture" alt="" />
+          <strong>حدس و پیش‌بینی</strong><span>حدس بزن، پیش‌بینی کن، آزمایش کن!</span>
+        </router-link>
         <router-link :to="path + '/science/energy'" class="workshop-card energy">
           <img :src="energyPicture" alt="" />
           <strong>انرژی‌ها</strong><span>شکل‌های انرژی و تبدیل آن‌ها</span>
@@ -25,6 +30,7 @@ const path = '/play/' + encodeURIComponent(props.token)
 h1 { margin:0; font-size:clamp(1.2rem,4vw,1.6rem); }
 .workshop-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
 .workshop-card { display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:.7rem; border-radius:1.2rem; text-decoration:none; text-align:center; box-shadow:0 4px 0 #d9c5e5; color:#49345d; }
+.prediction { background:#e5f7ea; color:#24574e; }
 .energy { background:#e4f4ff; color:#24576b; }
 .electricity { background:#f6e5ff; }
 .workshop-card img { width:100%; aspect-ratio:8/5; object-fit:contain; border-radius:.8rem; }

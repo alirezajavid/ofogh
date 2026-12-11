@@ -55,7 +55,7 @@ watch(() => props.kind, restart)
 <template>
   <main class="layout player child-layout science" dir="rtl">
     <section class="panel stack">
-      <header class="split"><h1>{{ isEnergy ? 'ماجراجویی انرژی' : 'کارآگاه کوچک علوم' }}</h1><router-link :to="path + (isEnergy ? '/science' : '')">بازگشت</router-link></header>
+      <header class="split"><h1>{{ isEnergy ? 'ماجراجویی انرژی' : 'کارآگاه کوچک علوم' }}</h1><router-link :to="path + '/science'">بازگشت</router-link></header>
       <img class="hero" :src="isEnergy ? energyPicture : predictionPicture" alt="" />
       <p>{{ isEnergy ? 'بیا کشف کنیم انرژی چطور از شکلی به شکل دیگر تبدیل می‌شود.' : 'حدس بدون شاهد با پیش‌بینی بر اساس شواهد فرق دارد. پیش‌بینی را با آزمایش بررسی می‌کنیم.' }}</p>
       <p v-if="error" class="notice error" role="alert">{{ error }}</p>

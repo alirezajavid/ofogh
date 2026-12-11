@@ -5,7 +5,6 @@ import { api, fa } from './api'
 import StudentWelcome from './StudentWelcome.vue'
 import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
-import predictionPicture from './assets/game-prediction.svg'
 import energyPicture from './assets/game-energy.svg'
 import punctuationPicture from './assets/game-punctuation.svg'
 import fractionPicture from './assets/game-fractions.svg'
@@ -156,15 +155,10 @@ function retry() {
           <span class="game-choice-title">بازی کسرها</span>
           <span class="game-choice-caption">با پیتزا، شکلات و رنگ‌آمیزی یاد بگیر!</span>
         </a>
-        <router-link class="game-choice game-choice-science" :to="path + '/science/prediction'">
-          <img :src="predictionPicture" alt="" width="480" height="300" />
-          <span class="game-choice-title">کارآگاه کوچک علوم</span>
-          <span class="game-choice-caption">حدس بزن، پیش‌بینی کن، آزمایش کن!</span>
-        </router-link>
         <router-link class="game-choice game-choice-science" :to="path + '/science'">
           <img :src="energyPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">کارگاه کوچک علوم</span>
-          <span class="game-choice-caption">انرژی‌ها و مهندس کوچک برق</span>
+          <span class="game-choice-caption">حدس و پیش‌بینی، انرژی‌ها و برق</span>
         </router-link>
         <router-link class="game-choice game-choice-literature" :to="path + '/punctuation'">
           <img :src="punctuationPicture" alt="" width="480" height="300" />
