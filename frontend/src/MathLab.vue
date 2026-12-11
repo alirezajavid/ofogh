@@ -114,7 +114,19 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <span>{{ player.skills[question.skill] }}</span>
       </div>
       <template v-if="question.finished">
-        <div class="lab-star" aria-hidden="true">🌟</div>
+        <div v-if="area" class="chico-celebration" role="status">
+          <div class="chico-bubble">آفرین دختر، چیکو بهت افتخار می‌کنه!</div>
+          <div class="chico-bird" role="img" aria-label="چیکو، عروس هلندی">
+            <div class="chico-tail"></div>
+            <div class="chico-body"></div>
+            <div class="chico-wing"></div>
+            <div class="chico-crest"><i></i><i></i><i></i></div>
+            <div class="chico-head"><span class="chico-eye"></span><span class="chico-cheek"></span><span class="chico-beak"></span></div>
+            <div class="chico-feet"></div>
+          </div>
+          <strong>چیکو</strong>
+        </div>
+        <div v-else class="lab-star" aria-hidden="true">🌟</div>
         <h2>{{ question.improved ? 'آفرین! این بار بدون کمک حل کردی؛ پیشرفت کردی!' : 'آفرین! تمرین را کامل کردی.' }}</h2>
         <p>هر تمرین یک کشف تازه است.</p>
         <q-btn color="primary" label="تمرین بعدی" :loading="busy" @click="start(question.skill)" />
@@ -204,5 +216,23 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
 .lab-bowl>div{min-height:42px;font-size:1.3rem}
 button:disabled{opacity:.55;cursor:default}
 @keyframes lab-pop{from{transform:scale(.5);opacity:.2}to{transform:scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.lab-star{animation:none}}
+.chico-celebration{display:grid;justify-items:center;gap:12px;margin:12px auto;color:#685018;animation:chico-arrive .85s ease-out both}
+.chico-bubble{position:relative;background:#fff2b1;color:#694819;border:2px solid #e8ad42;border-radius:20px;padding:14px 18px;font-size:clamp(1.2rem,5vw,1.65rem);font-weight:bold;box-shadow:0 5px 0 #f7d67a}
+.chico-bubble:after{content:'';position:absolute;bottom:-10px;left:48%;width:16px;height:16px;background:#fff2b1;border-right:2px solid #e8ad42;border-bottom:2px solid #e8ad42;transform:rotate(45deg)}
+.chico-bird{position:relative;width:210px;height:190px;margin:8px auto 0}
+.chico-tail{position:absolute;background:#777b85;width:34px;height:105px;border-radius:60% 30% 70% 80%;transform:rotate(42deg);top:81px;left:40px}
+.chico-body{position:absolute;background:#9298a4;width:100px;height:115px;border-radius:55% 60% 45% 60%;top:61px;left:63px;transform:rotate(-18deg);box-shadow:inset -12px -8px #737987}
+.chico-wing{position:absolute;width:62px;height:88px;border-radius:70% 30% 80% 45%;background:#c9cdd5;top:81px;left:69px;transform:rotate(24deg);box-shadow:inset -8px -13px #f7f7f7;transform-origin:top right;animation:chico-wing .4s ease-in-out 2}
+.chico-head{position:absolute;width:79px;height:78px;border-radius:50%;background:#f9df72;top:25px;left:112px;box-shadow:inset -5px -5px #edc95a}
+.chico-eye{position:absolute;width:10px;height:10px;border-radius:50%;background:#262839;top:22px;right:17px;box-shadow:inset 2px 2px white}
+.chico-cheek{position:absolute;width:24px;height:24px;border-radius:50%;background:#ff9850;top:35px;right:18px}
+.chico-beak{position:absolute;width:20px;height:17px;background:#c89561;border-radius:20% 65% 70% 30%;right:-10px;top:31px;transform:rotate(18deg)}
+.chico-crest{position:absolute;top:0;left:126px;width:48px;height:50px;transform:rotate(-23deg)}
+.chico-crest i{position:absolute;width:12px;height:43px;background:#f9df72;border-radius:90% 15% 50% 30%;transform-origin:bottom center}
+.chico-crest i:nth-child(2){left:10px;transform:rotate(20deg);height:45px}
+.chico-crest i:nth-child(3){left:19px;transform:rotate(42deg);height:37px}
+.chico-feet{position:absolute;bottom:7px;left:110px;width:43px;height:9px;border-radius:10px;background:#c89561;box-shadow:-22px 0 #c89561}
+@keyframes chico-arrive{from{transform:translateX(-70vw) translateY(-30px) rotate(-8deg);opacity:0}to{transform:translate(0,0) rotate(0);opacity:1}}
+@keyframes chico-wing{50%{transform:rotate(65deg)}}
+@media(prefers-reduced-motion:reduce){.lab-star,.chico-celebration,.chico-wing{animation:none}}
 </style>

@@ -53,7 +53,14 @@ function cellColor(r,c) {
       </g>
     </svg>
     <p v-if="step.axis" class="cut-help">{{ selected ? 'مرز انتخاب‌شده: '+fa(selected) : 'روی خط بین کاشی‌ها بزن.' }}</p>
-    <div v-if="parts.length && step.active!==undefined" class="parts" dir="ltr">
+    <div v-if="step.active === 4" class="column-sum" dir="ltr" aria-label="جمع ستونی چهار حاصل ضرب">
+      <div v-for="([r,c],i) in parts" :key="i" class="sum-row">
+        <span class="sum-sign">{{ i === parts.length - 1 ? '+' : '' }}</span>
+        <span v-for="(digit,j) in String(r*c).padStart(4,' ').split('')" :key="j" class="sum-digit">{{ digit === ' ' ? '' : fa(Number(digit)) }}</span>
+      </div>
+      <div class="sum-line"></div>
+    </div>
+    <div v-else-if="parts.length && step.active!==undefined" class="parts" dir="ltr">
       <div v-for="([r,c],i) in parts" :key="i" :style="{background: colors[i], opacity:i>step.active?0.45:1}" :class="{current:i===step.active}">
         {{ fa(r) }} × {{ fa(c) }} = {{ i<step.active ? fa(r*c) : '؟' }}
       </div>
@@ -69,4 +76,9 @@ svg { width:100%; max-height:330px; }
 .parts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .parts div { padding:10px; border-radius:10px; color:#26344a; }
 .current { outline:3px solid #334155; }
+.column-sum { width:max-content; max-width:100%; margin:0 auto; padding:12px 18px; border-radius:16px; background:#f4efff; color:#29334b; font-size:clamp(1.7rem,7vw,2.4rem); font-weight:bold; }
+.sum-row { display:grid; grid-template-columns:repeat(5,1.05em); gap:.12em; align-items:center; line-height:1.55; }
+.sum-digit { text-align:center; }
+.sum-sign { text-align:center; }
+.sum-line { border-top:3px solid currentColor; margin-top:.15em; }
 </style>
