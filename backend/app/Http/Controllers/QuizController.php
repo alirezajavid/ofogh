@@ -11,6 +11,7 @@ class QuizController extends Controller
     // Answer keys follow the versioned, fixed question order in the student games.
     public const KEYS = [
         'prediction' => ['0','1','2','0','1','2','0','1'],
+        'electricity' => ['1','0','2','1','0','2','1','0','2','1','0','2'],
         'energy' => ['0','1','2','0','1','2','0','1','2','0'],
         'punctuation' => ['.','؟','!','،',':','.','؟','!','،','،',':','«','»','.','؟','!','،','؛',':','؟','«','»',':','،'],
     ];

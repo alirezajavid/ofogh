@@ -161,10 +161,10 @@ function retry() {
           <span class="game-choice-title">کارآگاه کوچک علوم</span>
           <span class="game-choice-caption">حدس بزن، پیش‌بینی کن، آزمایش کن!</span>
         </router-link>
-        <router-link class="game-choice game-choice-science" :to="path + '/science/energy'">
+        <router-link class="game-choice game-choice-science" :to="path + '/science'">
           <img :src="energyPicture" alt="" width="480" height="300" />
-          <span class="game-choice-title">ماجراجویی انرژی</span>
-          <span class="game-choice-caption">انرژی از کجا می‌آید و به چه تبدیل می‌شود؟</span>
+          <span class="game-choice-title">کارگاه کوچک علوم</span>
+          <span class="game-choice-caption">انرژی‌ها و مهندس کوچک برق</span>
         </router-link>
         <router-link class="game-choice game-choice-literature" :to="path + '/punctuation'">
           <img :src="punctuationPicture" alt="" width="480" height="300" />

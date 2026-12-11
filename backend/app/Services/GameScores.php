@@ -47,14 +47,14 @@ class GameScores
                 $correct = (int) $items->sum('correct');
                 $games[$name] = self::result($correct, (int) $items->sum('total'), $correct);
             }
-            foreach (['prediction','energy','punctuation'] as $name) {
+            foreach (['prediction','energy','electricity','punctuation'] as $name) {
                 $row = $q->get($name);
                 $correct = (int) ($row->correct ?? 0);
                 $games[$name] = self::result($correct, (int) ($row->total ?? 0), $correct);
             }
             $games['map'] = self::result((int) ($map->visited ?? 0), $destinations, (int) ($map->points ?? 0), null) + ['runs' => (int) ($map->runs ?? 0)];
             $subjects = [];
-            foreach (['math' => ['multiplication','fractions','division'], 'science' => ['prediction','energy'], 'literature' => ['punctuation']] as $subject => $keys) {
+            foreach (['math' => ['multiplication','fractions','division'], 'science' => ['prediction','energy','electricity'], 'literature' => ['punctuation']] as $subject => $keys) {
                 $items = collect($keys)->map(fn ($key) => $games[$key]);
                 $subjects[$subject] = self::result((int) $items->sum('correct'), (int) $items->sum('total'), (int) $items->sum('points'));
             }
