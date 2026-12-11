@@ -10,6 +10,7 @@ const parts = computed(() => {
   const { rows, cols } = props.step
   if (!rowCut.value || !colCut.value) return []
   return [[rowCut.value,colCut.value],[rowCut.value,cols-colCut.value],[rows-rowCut.value,colCut.value],[rows-rowCut.value,cols-colCut.value]]
+    .map(([r,c],i) => ({r,c,i})).filter(({r,c}) => r>0 && c>0)
 })
 function selectBoundary(event) {
   if (!props.step.axis) return
@@ -44,24 +45,24 @@ function cellColor(r,c) {
       <g v-for="r in step.rows" :key="r">
         <rect v-for="c in step.cols" :key="c" :x="c-1" :y="r-1" width="1" height="1" :fill="cellColor(r-1,c-1)" stroke="#fff" stroke-width=".08" />
       </g>
-      <path v-if="rowCut" :d="'M0 '+rowCut+' H'+step.cols" stroke="#334155" stroke-width=".25"/>
-      <path v-if="colCut" :d="'M'+colCut+' 0 V'+step.rows" stroke="#334155" stroke-width=".25"/>
+      <path v-if="rowCut && rowCut < step.rows" :d="'M0 '+rowCut+' H'+step.cols" stroke="#334155" stroke-width=".25"/>
+      <path v-if="colCut && colCut < step.cols" :d="'M'+colCut+' 0 V'+step.rows" stroke="#334155" stroke-width=".25"/>
       <g v-if="parts.length && step.active!==undefined" pointer-events="none">
-        <g v-for="([r,c],i) in parts" :key="i" :transform="'translate('+((i%2 ? colCut : 0)+c/2)+','+((i>=2 ? rowCut : 0)+r/2)+')'">
+        <g v-for="({r,c,i}) in parts" :key="i" :transform="'translate('+((i%2 ? colCut : 0)+c/2)+','+((i>=2 ? rowCut : 0)+r/2)+')'">
           <text v-if="i<=step.active" :font-size="Math.min(2.4, r*.65, c*.4)" text-anchor="middle" dominant-baseline="central" fill="#17283c" stroke="white" stroke-width=".12" paint-order="stroke" font-weight="bold">{{ i<step.active ? fa(r*c) : '؟' }}</text>
         </g>
       </g>
     </svg>
     <p v-if="step.axis" class="cut-help">{{ selected ? 'مرز انتخاب‌شده: '+fa(selected) : 'روی خط بین کاشی‌ها بزن.' }}</p>
-    <div v-if="step.active === 4" class="column-sum" dir="ltr" aria-label="جمع ستونی چهار حاصل ضرب">
-      <div v-for="([r,c],i) in parts" :key="i" class="sum-row">
-        <span class="sum-sign">{{ i === parts.length - 1 ? '+' : '' }}</span>
+    <div v-if="step.active === 4" class="column-sum" dir="ltr" aria-label="جمع ستونی حاصل ضرب‌ها">
+      <div v-for="({r,c,i},position) in parts" :key="i" class="sum-row">
+        <span class="sum-sign">{{ position === parts.length - 1 ? '+' : '' }}</span>
         <span v-for="(digit,j) in String(r*c).padStart(4,' ').split('')" :key="j" class="sum-digit">{{ digit === ' ' ? '' : fa(Number(digit)) }}</span>
       </div>
       <div class="sum-line"></div>
     </div>
     <div v-else-if="parts.length && step.active!==undefined" class="parts" dir="ltr">
-      <div v-for="([r,c],i) in parts" :key="i" :style="{background: colors[i], opacity:i>step.active?0.45:1}" :class="{current:i===step.active}">
+      <div v-for="({r,c,i}) in parts" :key="i" :style="{background: colors[i], opacity:i>step.active?0.45:1}" :class="{current:i===step.active}">
         {{ fa(r) }} × {{ fa(c) }} = {{ i<step.active ? fa(r*c) : '؟' }}
       </div>
     </div>

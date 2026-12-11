@@ -46,6 +46,17 @@ class MathLabController extends Controller
         return DB::transaction(function () use ($token, $data) {
             $student = $this->student($token)->lockForUpdate()->firstOrFail();
             $query = DB::table('lab_questions')->where('student_id', $student->id)->where('skill', $data['skill']);
+            $limit = MathLab::AREA_LEVELS[$data['skill']] ?? null;
+            if ($limit !== null) {
+                foreach (MathLab::AREA_LEVELS as $skill => $required) {
+                    if ($skill === $data['skill']) break;
+                    abort_if(DB::table('lab_questions')->where('student_id', $student->id)
+                        ->where('skill', $skill)->whereNotNull('completed_at')->count() < $required, 422, 'اول مرحله قبلی را کامل کن.');
+                }
+                if ((clone $query)->whereNotNull('completed_at')->count() >= $limit) {
+                    return $this->state((clone $query)->whereNotNull('completed_at')->latest('id')->first());
+                }
+            }
             $active = (clone $query)->whereNull('completed_at')->latest('id')->first();
             if ($active) {
                 return $this->state($active);
@@ -54,11 +65,19 @@ class MathLabController extends Controller
             // Alternate fresh problems with the latest unresolved difficulty for a problem.
             $last = (clone $query)->whereNotNull('completed_at')->latest('id')->first();
             $review = null;
-            if ($last && !$last->review) {
+            if ($limit === null && $last && !$last->review) {
                 $latestIds = (clone $query)->whereNotNull('completed_at')->selectRaw('MAX(id) AS id')->groupBy('problem_key');
                 $review = DB::table('lab_questions')->whereIn('id', $latestIds)->where('had_help', true)->oldest('id')->first();
             }
-            $problem = $review ? $review->problem : json_encode(MathLab::generate($data['skill']), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+            if ($limit !== null) {
+                $previous = (clone $query)->pluck('problem')->map(fn ($json) => json_decode($json, true)['expression'])->all();
+                do {
+                    $generated = MathLab::generate($data['skill']);
+                } while (in_array($generated['expression'], $previous, true));
+            } else {
+                $generated = MathLab::generate($data['skill']);
+            }
+            $problem = $review ? $review->problem : json_encode($generated, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             $id = DB::table('lab_questions')->insertGetId([
                 'student_id' => $student->id, 'skill' => $data['skill'], 'problem' => $problem,
                 'problem_key' => $review ? $review->problem_key : hash('sha256', $problem),

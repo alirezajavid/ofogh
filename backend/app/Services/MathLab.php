@@ -4,6 +4,8 @@ namespace App\Services;
 
 class MathLab
 {
+    public const AREA_LEVELS = ['area_1' => 7, 'area_2' => 7, 'area_3' => 5];
+
     public const SKILLS = [
         'identify' => 'شناخت صورت و مخرج',
         'color' => 'رنگ‌آمیزی کسر',
@@ -18,6 +20,9 @@ class MathLab
         'independent' => 'تمرین بدون شکل',
         'division' => 'تقسیم و باقی‌مانده',
         'area' => 'ضرب مساحتی',
+        'area_1' => 'مرحله اول: دو رقمی در یک رقمی',
+        'area_2' => 'مرحله دوم: دو عدد تا ۲۰',
+        'area_3' => 'مرحله سوم: تا ۳۰',
     ];
 
     public const STAGES = [
@@ -118,20 +123,37 @@ class MathLab
                 $stages[] = $fraction('result', 'ساده‌ترین کسر را بنویس.', intdiv($n, $g), intdiv($d, $g), 'صورت و مخرج دیگر نباید مقسوم‌علیه مشترک بزرگ‌تر از یک داشته باشند.', ['bars' => [self::bar(intdiv($d, $g), intdiv($n, $g))]], true);
                 break;
             case 'area':
-                $rows = random_int(1, 3) * 10 + random_int(1, 9);
-                $cols = random_int(1, 3) * 10 + random_int(1, 9);
-                $r = intdiv($rows, 10) * 10;
-                $c = intdiv($cols, 10) * 10;
+            case 'area_1':
+            case 'area_2':
+            case 'area_3':
+                [$rows, $cols] = match ($skill) {
+                    'area_1' => [random_int(10, 20), random_int(1, 9)],
+                    'area_2' => [random_int(10, 20), random_int(10, 20)],
+                    'area_3' => [random_int(20, 30), random_int(10, 20)],
+                    default => [random_int(1, 3)*10+random_int(1, 9), random_int(1, 3)*10+random_int(1, 9)],
+                };
+                $r = intdiv($rows, 10) * 10 ?: $rows;
+                $c = intdiv($cols, 10) * 10 ?: $cols;
                 $expression = "$rows × $cols";
                 $visual = compact('rows', 'cols');
-                $stages[] = self::step('area_split', 'area_cut', 'روی مرز دهگان ردیف‌ها بزن.', [$r], 'دهگان عدد ردیف‌ها را پیدا کن.', $visual + ['axis' => 'row']);
-                $stages[] = self::step('area_split', 'area_cut', 'حالا روی مرز دهگان ستون‌ها بزن.', [$c], 'دهگان عدد ستون‌ها را پیدا کن.', $visual + ['axis' => 'col', 'rowCut' => $r]);
-                $visual += ['rowCut' => $r, 'colCut' => $c];
+                if ($r < $rows) {
+                    $stages[] = self::step('area_split', 'area_cut', 'روی مرز دهگان ردیف‌ها بزن.', [$r], 'دهگان عدد ردیف‌ها را پیدا کن.', $visual + ['axis' => 'row']);
+                }
+                $visual['rowCut'] = $r;
+                if ($c < $cols) {
+                    $stages[] = self::step('area_split', 'area_cut', 'روی مرز دهگان ستون‌ها بزن.', [$c], 'دهگان عدد ستون‌ها را پیدا کن.', $visual + ['axis' => 'col']);
+                }
+                $visual['colCut'] = $c;
                 $parts = [[$r, $c], [$r, $cols-$c], [$rows-$r, $c], [$rows-$r, $cols-$c]];
+                $count = 0;
                 foreach ($parts as $i => [$height, $width]) {
+                    if (!$height || !$width) continue;
+                    $count++;
                     $stages[] = $number('area_part', 'برای قطعه روشن چند کاشی لازم داریم؟', $height*$width, "تعداد ردیف‌ها را در تعداد ستون‌های این قطعه ضرب کن: $height × $width", $visual + ['active' => $i]);
                 }
-                $stages[] = $number('area_sum', 'حالا همه کاشی‌ها را با هم جمع کن.', $rows*$cols, 'چهار حاصل ضرب را با هم جمع کن.', $visual + ['active' => 4]);
+                if ($count > 1) {
+                    $stages[] = $number('area_sum', 'حالا همه کاشی‌ها را با هم جمع کن.', $rows*$cols, 'حاصل ضرب قطعه‌ها را با هم جمع کن.', $visual + ['active' => 4]);
+                }
                 break;
             case 'division':
                 $groups = random_int(2, 5);
@@ -193,7 +215,7 @@ class MathLab
     public static function correct(array $stage, array $answer): bool
     {
         $expected = $stage['expected'];
-        if (!array_is_list($answer) || array_filter($answer, fn ($v) => !is_int($v) || $v < 0 || $v > ($stage['key'] === 'area_part' || $stage['key'] === 'area_sum' ? 10000 : 100))) {
+        if (!array_is_list($answer) || array_filter($answer, fn ($v) => !is_int($v) || $v < 0 || $v > (in_array($stage['key'] ?? '', ['area_part', 'area_sum'], true) ? 10000 : 100))) {
             return false;
         }
         if ($stage['kind'] === 'cells') {

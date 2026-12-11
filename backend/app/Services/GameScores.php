@@ -43,7 +43,7 @@ class GameScores
             $games = [];
             $games['multiplication'] = self::result((int) ($m->correct ?? 0), (int) ($m->total ?? 0), (int) ($m->correct ?? 0));
             foreach (['fractions', 'division', 'area'] as $name) {
-                $items = $l->filter(fn ($row) => $name === 'fractions' ? !in_array($row->skill, ['division', 'area'], true) : $row->skill === $name);
+                $items = $l->filter(fn ($row) => $name === 'area' ? str_starts_with($row->skill, 'area') : ($name === 'fractions' ? $row->skill !== 'division' && !str_starts_with($row->skill, 'area') : $row->skill === $name));
                 $correct = (int) $items->sum('correct');
                 $games[$name] = self::result($correct, (int) $items->sum('total'), $correct);
             }

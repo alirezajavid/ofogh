@@ -8,8 +8,16 @@ const props = defineProps({ token: String, division: Boolean, area: Boolean })
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null), question = ref(null), busy = ref(false), error = ref('')
 const feedback = ref(''), hint = ref(''), model = ref(null)
-const visibleSkills = computed(() => props.area ? ['area'] : props.division ? ['division'] : ['color'])
+const areaLevels = {area_1:7, area_2:7, area_3:5}
+const visibleSkills = computed(() => props.area ? Object.keys(areaLevels) : props.division ? ['division'] : ['color'])
 const menuLabel = computed(() => props.area ? 'بازگشت به منوی کاشی‌کاری' : props.division ? 'بازگشت به منوی تقسیم‌ها' : 'بازگشت به منوی کسرها')
+const completed = skill => Number(player.value?.progress?.[skill] || 0)
+const levelDone = skill => props.area && completed(skill) >= areaLevels[skill]
+const levelLocked = skill => props.area && Object.keys(areaLevels).slice(0,Object.keys(areaLevels).indexOf(skill)).some(previous => !levelDone(previous))
+const nextLevel = computed(() => Object.keys(areaLevels).find(skill => !levelDone(skill)))
+const chicoMessages = ['آفرین دختر، چیکو بهت افتخار می‌کنه!', 'چه عالی! تو قهرمان کاشی‌کاری هستی!', 'هورا! چیکو از خوشحالی بال می‌زنه!', 'دختر باهوش، چه ضرب قشنگی حل کردی!', 'آفرین! هر روز بهتر از دیروز می‌شی!', 'چیکو می‌گه کارت حرف نداره!', 'تو یه ستاره ریاضی هستی!', 'چیکو از این همه دقت ذوق کرد!', 'به‌به! چه خوب مساحت رو حساب کردی!', 'هر کاشی جای خودش نشست، عالیه!', 'چیکو برات یک پرواز شادی داره!', 'تو با حوصله و دقت برنده شدی!', 'این ضرب هم دیگه برات آسونه!', 'آفرین، چه خوب قطعه‌ها رو شمردی!', 'چیکو می‌خواد برات دست بزنه!', 'این حیاط با تلاش تو قشنگ شد!', 'چه تمرین خوبی! به خودت افتخار کن!', 'یه قدم دیگه به قهرمانی نزدیک شدی!', 'هورا! چیکو به قهرمان ریاضی تبریک می‌گه!']
+const chicoIndex = computed(() => Math.max(0, Object.keys(areaLevels).reduce((total, skill) => total + completed(skill), 0)-1))
+const chicoEffect = computed(() => ['fly','bounce','twirl','glow'][chicoIndex.value % 4])
 let modelQuestionId = null
 const selected = ref([]), number = ref(''), numerator = ref(''), denominator = ref(''), comparison = ref(null), shares = ref([])
 const step = computed(() => question.value?.step)
@@ -84,7 +92,9 @@ function act(isHint) {
     if (changed) reset()
     if (next.feedback === 'hint') hint.value = next.hint
     feedback.value = {correct:props.area ? 'آفرین ' + player.value.first_name + '! ادامه بده.' : 'آفرین! مرحله بعدی را امتحان کن.', wrong:'هنوز درست نشده. دوباره با دقت امتحان کن؛ اگر خواستی راهنمایی بگیر.', resume:'مرحله ذخیره‌شده بارگذاری شد.', hint:''}[next.feedback] || ''
-    if (next.finished) player.value = await api(path + '/lab')
+    if (next.finished) {
+      player.value = await api(path + '/lab')
+    }
   })
 }
 function menu() { question.value = null; feedback.value = ''; hint.value = '' }
@@ -103,19 +113,19 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
       <h2>سلام {{ area ? player.first_name : player.nickname }}! 🌻</h2>
       <p>{{ area ? 'حیاط مدرسه را با کاشی‌های رنگی کامل کن!' : division ? 'آب‌نبات‌ها را به طور مساوی تقسیم کن و باقی‌مانده را پیدا کن!' : 'با رنگ‌آمیزی شکل‌های مختلف، کسرها را یاد بگیر. هر تمرین یک شکل تازه دارد!' }}</p>
       <div class="lab-menu">
-        <button v-for="skill in visibleSkills" :key="skill" :disabled="busy" @click="start(skill)">
-          <strong>{{ player.skills[skill] }}</strong><small>{{ fa(player.progress[skill] || 0) }} تمرین کامل شده</small>
+        <button v-for="skill in visibleSkills" :key="skill" :disabled="busy || levelLocked(skill) || levelDone(skill)" @click="start(skill)">
+          <strong>{{ player.skills[skill] }}</strong><small>{{ fa(completed(skill)) }}<template v-if="area"> از {{ fa(areaLevels[skill]) }}</template> تمرین کامل شده <template v-if="levelLocked(skill)">🔒</template><template v-else-if="levelDone(skill)">✅</template></small>
         </button>
       </div>
     </section>
     <section v-else-if="question" class="lab-panel stack">
       <div class="split">
         <q-btn flat :label="menuLabel" :disable="busy" @click="menu" />
-        <span>{{ player.skills[question.skill] }}</span>
+        <span>{{ player.skills[question.skill] }}<template v-if="area && !question.finished"> · سوال {{ fa(completed(question.skill)+1) }} از {{ fa(areaLevels[question.skill]) }}</template></span>
       </div>
       <template v-if="question.finished">
-        <div v-if="area" class="chico-celebration" role="status">
-          <div class="chico-bubble">آفرین دختر، چیکو بهت افتخار می‌کنه!</div>
+        <div v-if="area" class="chico-celebration" :class="chicoEffect" role="status">
+          <div class="chico-bubble">{{ chicoMessages[chicoIndex % chicoMessages.length] }}</div>
           <div class="chico-bird" role="img" aria-label="چیکو، عروس هلندی">
             <div class="chico-tail"></div>
             <div class="chico-body"></div>
@@ -129,7 +139,10 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <div v-else class="lab-star" aria-hidden="true">🌟</div>
         <h2>{{ question.improved ? 'آفرین! این بار بدون کمک حل کردی؛ پیشرفت کردی!' : 'آفرین! تمرین را کامل کردی.' }}</h2>
         <p>هر تمرین یک کشف تازه است.</p>
-        <q-btn color="primary" label="تمرین بعدی" :loading="busy" @click="start(question.skill)" />
+        <p v-if="area">{{ fa(completed(question.skill)) }} از {{ fa(areaLevels[question.skill]) }} سوال این مرحله کامل شد.</p>
+        <q-btn v-if="!area || !levelDone(question.skill)" color="primary" label="تمرین بعدی" :loading="busy" @click="start(question.skill)" />
+        <q-btn v-else-if="nextLevel" color="primary" label="مرحله بعدی" :loading="busy" @click="start(nextLevel)" />
+        <h2 v-else>هر سه مرحله را کامل کردی! 🏆</h2>
         <q-btn outline :label="menuLabel" @click="menu" />
       </template>
       <template v-else-if="step">
@@ -223,8 +236,8 @@ button:disabled{opacity:.55;cursor:default}
 .chico-tail{position:absolute;background:#777b85;width:34px;height:105px;border-radius:60% 30% 70% 80%;transform:rotate(42deg);top:81px;left:40px}
 .chico-body{position:absolute;background:#9298a4;width:100px;height:115px;border-radius:55% 60% 45% 60%;top:61px;left:63px;transform:rotate(-18deg);box-shadow:inset -12px -8px #737987}
 .chico-wing{position:absolute;width:62px;height:88px;border-radius:70% 30% 80% 45%;background:#c9cdd5;top:81px;left:69px;transform:rotate(24deg);box-shadow:inset -8px -13px #f7f7f7;transform-origin:top right;animation:chico-wing .4s ease-in-out 2}
-.chico-head{position:absolute;width:79px;height:78px;border-radius:50%;background:#f9df72;top:25px;left:112px;box-shadow:inset -5px -5px #edc95a}
-.chico-eye{position:absolute;width:10px;height:10px;border-radius:50%;background:#262839;top:22px;right:17px;box-shadow:inset 2px 2px white}
+.chico-head{position:absolute;width:90px;height:90px;border-radius:50%;background:#f9df72;top:25px;left:103px;box-shadow:inset -5px -5px #edc95a}
+.chico-eye{position:absolute;width:17px;height:17px;border-radius:50%;background:#262839;top:22px;right:17px;box-shadow:inset 4px 4px white}
 .chico-cheek{position:absolute;width:24px;height:24px;border-radius:50%;background:#ff9850;top:35px;right:18px}
 .chico-beak{position:absolute;width:20px;height:17px;background:#c89561;border-radius:20% 65% 70% 30%;right:-10px;top:31px;transform:rotate(18deg)}
 .chico-crest{position:absolute;top:0;left:126px;width:48px;height:50px;transform:rotate(-23deg)}
@@ -234,5 +247,11 @@ button:disabled{opacity:.55;cursor:default}
 .chico-feet{position:absolute;bottom:7px;left:110px;width:43px;height:9px;border-radius:10px;background:#c89561;box-shadow:-22px 0 #c89561}
 @keyframes chico-arrive{from{transform:translateX(-70vw) translateY(-30px) rotate(-8deg);opacity:0}to{transform:translate(0,0) rotate(0);opacity:1}}
 @keyframes chico-wing{50%{transform:rotate(65deg)}}
-@media(prefers-reduced-motion:reduce){.lab-star,.chico-celebration,.chico-wing{animation:none}}
+.chico-celebration.bounce{animation:chico-bounce .9s ease-out both}
+.chico-celebration.twirl{animation:chico-twirl .8s ease-out both}
+.chico-celebration.glow{animation:chico-glow 1s ease-out both}
+@keyframes chico-bounce{0%{transform:translateY(-65px);opacity:0}55%{transform:translateY(12px)}75%{transform:translateY(-12px)}100%{transform:translateY(0);opacity:1}}
+@keyframes chico-twirl{from{transform:scale(.3) rotate(-35deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes chico-glow{0%{transform:scale(.6);opacity:0;filter:brightness(1.7)}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1;filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.lab-star,.chico-celebration,.chico-celebration.bounce,.chico-celebration.twirl,.chico-celebration.glow,.chico-wing{animation:none}}
 </style>
