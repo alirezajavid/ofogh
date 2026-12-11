@@ -3,11 +3,13 @@ import { computed, onMounted, ref } from 'vue'
 import { api, fa } from './api'
 import AreaTiles from './AreaTiles.vue'
 import FractionShape from './FractionShape.vue'
+import TeacherHint from './TeacherHint.vue'
 
 const props = defineProps({ token: String, division: Boolean, area: Boolean })
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null), question = ref(null), busy = ref(false), error = ref('')
 const feedback = ref(''), hint = ref(''), model = ref(null)
+const hintVisit = ref(0)
 const areaLevels = {area_1:7, area_2:7, area_3:5}
 const visibleSkills = computed(() => props.area ? Object.keys(areaLevels) : props.division ? ['division'] : ['color'])
 const menuLabel = computed(() => props.area ? 'بازگشت به منوی کاشی‌کاری' : props.division ? 'بازگشت به منوی تقسیم‌ها' : 'بازگشت به منوی کسرها')
@@ -90,7 +92,7 @@ function act(isHint) {
     const changed = question.value.index !== next.index
     question.value = next
     if (changed) reset()
-    if (next.feedback === 'hint') hint.value = next.hint
+    if (next.feedback === 'hint') { hint.value = next.hint; hintVisit.value++ }
     feedback.value = {correct:props.area ? 'آفرین ' + player.value.first_name + '! ادامه بده.' : 'آفرین! مرحله بعدی را امتحان کن.', wrong:'هنوز درست نشده. دوباره با دقت امتحان کن؛ اگر خواستی راهنمایی بگیر.', resume:'مرحله ذخیره‌شده بارگذاری شد.', hint:''}[next.feedback] || ''
     if (next.finished) {
       player.value = await api(path + '/lab')
@@ -192,9 +194,9 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
           <button v-for="(symbol,i) in ['<','=','>']" :key="symbol" :class="{active:comparison===i}" :aria-pressed="comparison===i" @click="comparison=i">{{ symbol }}</button>
         </div>
         <p v-if="feedback" aria-live="polite" :class="['lab-feedback', {'lab-retry':feedback.startsWith('هنوز')}]">{{ feedback }}</p>
-        <p v-if="hint" class="lab-hint" role="status">💡 {{ hint }}</p>
+        <TeacherHint v-if="hint" :key="hintVisit" :message="hint" @close="hint = ''" />
         <q-btn color="primary" label="بررسی پاسخ" :loading="busy" :disable="answer===null" @click="act(false)" />
-        <q-btn outline color="secondary" label="یک راهنمایی می‌خواهم" :disable="busy" @click="act(true)" />
+        <q-btn outline color="secondary" label="خانم طوسی کمک !" :disable="busy" @click="act(true)" />
       </template>
     </section>
   </main>
