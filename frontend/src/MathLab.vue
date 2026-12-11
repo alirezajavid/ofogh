@@ -3,11 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 import { api, fa } from './api'
 import FractionShape from './FractionShape.vue'
 
-const props = defineProps({ token: String })
+const props = defineProps({ token: String, division: Boolean })
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null), question = ref(null), busy = ref(false), error = ref('')
 const feedback = ref(''), hint = ref(''), model = ref(null)
-const visibleSkills = ['color']
+const visibleSkills = computed(() => props.division ? ['division'] : ['color'])
+const menuLabel = computed(() => props.division ? 'بازگشت به منوی تقسیم‌ها' : 'بازگشت به منوی کسرها')
 let modelQuestionId = null
 const selected = ref([]), number = ref(''), numerator = ref(''), denominator = ref(''), comparison = ref(null), shares = ref([])
 const step = computed(() => question.value?.step)
@@ -90,15 +91,15 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
 <template>
   <main class="layout player math-lab" dir="rtl">
     <header class="lab-header">
-      <div><small>مدرسه افق</small><h1>بازی رنگ‌آمیزی کسرها 🎨</h1></div>
-      <q-btn flat label="خانه" :href="path" />
+      <div><small>مدرسه افق</small><h1>{{ division ? 'بازی تقسیم‌ها 🍬' : 'بازی رنگ‌آمیزی کسرها 🎨' }}</h1></div>
+      <q-btn flat :label="division ? 'بازگشت' : 'خانه'" :to="path + (division ? '/math' : '')" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="busy && !player" size="2rem" />
     <q-btn v-if="!player && error" label="تلاش دوباره" @click="load" />
     <section v-if="player && !question" class="stack">
       <h2>سلام {{ player.nickname }}! 🌻</h2>
-      <p>با رنگ‌آمیزی شکل‌های مختلف، کسرها را یاد بگیر. هر تمرین یک شکل تازه دارد!</p>
+      <p>{{ division ? 'آب‌نبات‌ها را به طور مساوی تقسیم کن و باقی‌مانده را پیدا کن!' : 'با رنگ‌آمیزی شکل‌های مختلف، کسرها را یاد بگیر. هر تمرین یک شکل تازه دارد!' }}</p>
       <div class="lab-menu">
         <button v-for="skill in visibleSkills" :key="skill" :disabled="busy" @click="start(skill)">
           <strong>{{ player.skills[skill] }}</strong><small>{{ fa(player.progress[skill] || 0) }} تمرین کامل شده</small>
@@ -107,7 +108,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
     </section>
     <section v-else-if="question" class="lab-panel stack">
       <div class="split">
-        <q-btn flat label="بازگشت به منوی کسرها" :disable="busy" @click="menu" />
+        <q-btn flat :label="menuLabel" :disable="busy" @click="menu" />
         <span>{{ player.skills[question.skill] }}</span>
       </div>
       <template v-if="question.finished">
@@ -115,7 +116,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <h2>{{ question.improved ? 'آفرین! این بار بدون کمک حل کردی؛ پیشرفت کردی!' : 'آفرین! تمرین را کامل کردی.' }}</h2>
         <p>هر تمرین یک کشف تازه است.</p>
         <q-btn color="primary" label="تمرین بعدی" :loading="busy" @click="start(question.skill)" />
-        <q-btn outline label="بازگشت به منوی کسرها" @click="menu" />
+        <q-btn outline :label="menuLabel" @click="menu" />
       </template>
       <template v-else-if="step">
         <q-linear-progress rounded size="12px" :value="question.index / question.total" color="secondary" />

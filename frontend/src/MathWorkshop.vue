@@ -1,0 +1,35 @@
+<script setup>
+import multiplicationPicture from './assets/game-multiplication.svg'
+import divisionPicture from './assets/game-division.svg'
+const props = defineProps({ token: String })
+const path = '/play/' + encodeURIComponent(props.token)
+</script>
+<template>
+  <main class="layout player child-layout" dir="rtl">
+    <section class="panel stack">
+      <header class="split"><h1>بازی ریاضی</h1><router-link :to="path">بازگشت</router-link></header>
+      <div class="math-cards">
+        <router-link :to="path + '/math/multiplication'" class="math-card multiplication">
+          <img :src="multiplicationPicture" alt="" />
+          <strong>جدول ضرب</strong><span>مرحله به مرحله با عددها دوست شو!</span>
+        </router-link>
+        <router-link :to="path + '/math/division'" class="math-card division">
+          <img :src="divisionPicture" alt="" />
+          <strong>بازی تقسیم‌ها</strong><span>تقسیم مساوی و پیدا کردن باقی‌مانده</span>
+        </router-link>
+      </div>
+    </section>
+  </main>
+</template>
+<style scoped>
+h1 { margin:0; font-size:clamp(1.2rem,4vw,1.6rem); }
+.math-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+.math-card { display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:.7rem; border-radius:1.2rem; text-decoration:none; text-align:center; box-shadow:0 4px 0 #d9c5e5; color:#49345d; }
+.multiplication { background:#f6e5ff; }
+.division { background:#e4f7ed; color:#24574e; }
+.math-card img { width:100%; aspect-ratio:8/5; object-fit:contain; border-radius:.8rem; }
+.math-card strong { font-size:1.3rem; }
+.math-card span { font-size:.95rem; }
+.math-card:focus-visible { outline:3px solid #6c459d; outline-offset:3px; }
+@media(max-width:360px) { .math-cards { grid-template-columns:1fr; } }
+</style>

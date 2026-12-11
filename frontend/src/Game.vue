@@ -9,12 +9,11 @@ import energyPicture from './assets/game-energy.svg'
 import punctuationPicture from './assets/game-punctuation.svg'
 import fractionPicture from './assets/game-fractions.svg'
 
-const props = defineProps({ token: String })
+const props = defineProps({ token: String, multiplication: Boolean })
 const router = useRouter()
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null)
 const round = ref(null)
-const showStages = ref(false)
 const roundTotal = ref(0)
 const level = ref(1)
 const roundMessage = ref('')
@@ -134,17 +133,17 @@ function retry() {
   <main class="layout player child-layout" :inert="showWelcome">
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!player && !error" size="2rem" />
-    <section v-else-if="player && !round && !showStages" class="panel stack game-start">
+    <section v-else-if="player && !round && !multiplication" class="panel stack game-start">
       <header class="split game-greeting">
         <h1>سلام، {{ player.nickname }}!</h1>
         <strong class="score">{{ fa(player.score) }} امتیاز کل</strong>
       </header>
       <div class="game-choices">
-        <button type="button" class="game-choice game-choice-math" :disabled="busy" @click="showStages = true">
+        <router-link class="game-choice game-choice-math" :to="path + '/math'">
           <img :src="mathPicture" alt="" width="480" height="300" />
-          <span class="game-choice-title">بازی ضرب</span>
-          <span class="game-choice-caption">مرحله به مرحله با عددها دوست شو!</span>
-        </button>
+          <span class="game-choice-title">بازی ریاضی</span>
+          <span class="game-choice-caption">جدول ضرب و تقسیم‌ها</span>
+        </router-link>
         <button type="button" class="game-choice game-choice-map" :disabled="busy" @click="openMap">
           <img :src="mapPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">نقشه‌خوانی</span>
@@ -167,8 +166,8 @@ function retry() {
         </router-link>
       </div>
     </section>
-    <section v-else-if="player && !round && showStages" class="panel stack">
-      <header class="split"><h1>مراحل بازی ضرب</h1><q-btn flat label="بازگشت" :disable="busy" @click="showStages = false" /></header>
+    <section v-else-if="player && !round && multiplication" class="panel stack">
+      <header class="split"><h1>مراحل بازی ضرب</h1><router-link :to="path + '/math'" class="math-back">بازگشت</router-link></header>
       <p>مرحله باز را انتخاب کن. با یادگیری کامل هر مرحله، مرحله بعدی باز می‌شود.</p>
       <p v-if="roundMessage" class="notice" role="status">{{ roundMessage }}</p>
       <div v-if="player.progress" class="stage-grid" aria-label="مراحل جدول ضرب">
