@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\GameAccess;
 use App\Services\MathLab;
+use App\Services\LongDivision;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -79,7 +80,11 @@ class MathLabController extends Controller
                 $latestIds = (clone $query)->whereNotNull('completed_at')->selectRaw('MAX(id) AS id')->groupBy('problem_key');
                 $review = DB::table('lab_questions')->whereIn('id', $latestIds)->where('had_help', true)->oldest('id')->first();
             }
-            if ($limit !== null) {
+            if ($data['skill'] === 'column_6') {
+                $position = (clone $query)->whereNotNull('completed_at')->count();
+                [$n, $d] = LongDivision::PRACTICE[$position];
+                $generated = LongDivision::problem($n, $d, false, true);
+            } elseif ($limit !== null) {
                 $previous = (clone $query)->pluck('problem')->map(fn ($json) => json_decode($json, true)['expression'])->all();
                 do {
                     $generated = MathLab::generate($data['skill']);

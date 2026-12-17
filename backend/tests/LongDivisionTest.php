@@ -13,12 +13,31 @@ class LongDivisionTest extends TestCase
     {
         $problem = LongDivision::problem(817, 8, false);
         $steps = $problem['stages'];
-        $this->assertSame([8,1,8,0,1,0,0,1,7,2,6,1,1], array_column(array_column($steps, 'expected'), 0));
+        $this->assertSame([8,1,0,0,8,7,1,0,2,6,1,1], array_column(array_column($steps, 'expected'), 0));
         $this->assertSame('102', $problem['solution']['quotient']);
+        $this->assertSame([100, 0, 2], $problem['solution']['terms']);
         $this->assertSame('', $steps[0]['board']['divisor']);
-        $this->assertSame('1', $steps[5]['board']['quotient']);
-        $this->assertSame('bring_down', $steps[4]['key']);
-        $this->assertSame('remainder', $steps[12]['key']);
+        $this->assertSame('1', $steps[7]['board']['quotient']);
+        $this->assertSame('10', $steps[8]['board']['quotient']);
+        $this->assertSame('remainder', $steps[11]['key']);
+    }
+
+    public function test_whole_place_values_are_subtracted_and_aligned(): void
+    {
+        $this->assertCount(MathLab::COLUMN_LEVELS['column_6'], LongDivision::PRACTICE);
+        foreach ([
+            [485, 22, [20, 2], ['440', ' 45', ' 44', '  1']],
+            [675, 21, [30, 2], ['630', ' 45', ' 42', '  3']],
+            [4531, 21, [200, 10, 5], ['4200', ' 331', ' 210', ' 121', ' 105', '  16']],
+        ] as [$n, $d, $terms, $rows]) {
+            $problem = LongDivision::problem($n, $d, false, true);
+            $this->assertSame('quotient', $problem['stages'][0]['key']);
+            $this->assertSame($terms, $problem['solution']['terms']);
+            $actual = array_map(fn ($row) => implode('', array_map(
+                fn ($cell) => $cell === '' ? ' ' : $cell, $row['cells']
+            )), $problem['solution']['rows']);
+            $this->assertSame($rows, $actual);
+        }
     }
 
     public function test_all_levels_record_one_digit_at_a_time(): void

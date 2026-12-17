@@ -8,6 +8,7 @@ class MathLab
 
     public const COLUMN_LEVELS = [
         'column_1' => 5, 'column_2' => 5, 'column_3' => 5, 'column_4' => 5, 'column_5' => 5,
+        'column_6' => 5,
     ];
 
     public const SKILLS = [
@@ -16,6 +17,7 @@ class MathLab
         'column_3' => 'تقسیم ستونی • خارج‌قسمت دورقمی',
         'column_4' => 'تقسیم ستونی • صفر وسط خارج‌قسمت',
         'column_5' => 'تقسیم ستونی • مقسوم‌علیه دورقمی',
+        'column_6' => 'تقسیم ستونی • تمرین‌های کتاب',
         'identify' => 'شناخت صورت و مخرج',
         'color' => 'رنگ‌آمیزی کسر',
         'compare' => 'مقایسه کسرها',

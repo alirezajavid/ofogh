@@ -4,8 +4,15 @@ namespace App\Services;
 
 class LongDivision
 {
+    // The final set moves from one-digit quotients to hundreds, in order.
+    public const PRACTICE = [[69, 23], [128, 32], [485, 22], [675, 21], [4531, 21]];
+
     public static function generate(string $skill): array
     {
+        if ($skill === 'column_6') {
+            [$n, $d] = self::PRACTICE[array_rand(self::PRACTICE)];
+            return self::problem($n, $d, false, true);
+        }
         $d = $skill === 'column_5' ? random_int(11, 24) : random_int(2, 9);
         $q = match ($skill) {
             'column_1', 'column_2' => random_int((int) ceil(10 / $d), 9),
@@ -21,14 +28,14 @@ class LongDivision
         return self::problem($d * $q + $r, $d, $skill === 'column_1');
     }
 
-    public static function problem(int $n, int $d, bool $baskets): array
+    public static function problem(int $n, int $d, bool $baskets, bool $given = false): array
     {
         $digits = (string) $n;
         $quotient = (string) intdiv($n, $d);
         $start = strlen($digits) - strlen($quotient);
         $board = [
-            'dividend' => $digits, 'divisor' => '', 'quotient' => '',
-            'rows' => [], 'end' => $start,
+            'dividend' => $digits, 'divisor' => $given ? (string) $d : '', 'quotient' => '',
+            'rows' => [], 'end' => $start, 'places' => strlen($quotient), 'terms' => [],
         ];
         $stages = [];
         // Each snapshot contains only the digits already earned by the student.
@@ -52,39 +59,52 @@ class LongDivision
             }
         };
 
-        $half = intdiv($d, 2);
-        $other = $d - $half;
-        $write('divisor', $d,
-            $baskets ? "می‌خواهیم $n سیب را بین این سبدها مساوی پخش کنیم. تعداد سبدها را در جای مقسوم‌علیه بنویس."
-                : "تعداد گروه‌ها برابر مجموع $half و $other است. مقسوم‌علیه را از سمت چپ بنویس.",
-            $baskets ? 'هر سبد یک گروه است. سبدها را یکی‌یکی بشمار.' : "برای پیدا کردن تعداد گروه‌ها، $half و $other را جمع کن.");
+        if (!$given) {
+            $half = intdiv($d, 2);
+            $other = $d - $half;
+            $write('divisor', $d,
+                $baskets ? "می‌خواهیم $n سیب را بین این سبدها مساوی پخش کنیم. تعداد سبدها را در جای مقسوم‌علیه بنویس."
+                    : "تعداد گروه‌ها برابر مجموع $half و $other است. مقسوم‌علیه را از سمت چپ بنویس.",
+                $baskets ? 'هر سبد یک گروه است. سبدها را یکی‌یکی بشمار.' : "برای پیدا کردن تعداد گروه‌ها، $half و $other را جمع کن.");
+        }
 
-        $part = (int) substr($digits, 0, $start + 1);
+        // Subtract whole place-value products. For 485 / 22 this is 440 then 44.
+        $remaining = $n;
+        $names = [1 => 'یکان', 10 => 'دهگان', 100 => 'صدگان', 1000 => 'هزارگان'];
         for ($i = $start; $i < strlen($digits); $i++) {
             $board['end'] = $i;
-            $factor = intdiv($part, $d);
-            $product = $factor * $d;
-            $rest = $part - $product;
-            $last = $i === strlen($digits) - 1;
-            $write('quotient', $factor, "در $part چند دستهٔ $d تایی جا می‌شود؟",
-                $part < $d ? 'وقتی حتی یک دسته هم جا نمی‌شود، در خارج‌قسمت صفر بنویس.'
-                    : "بزرگ‌ترین مضرب $d را پیدا کن که از $part بیشتر نشود.", $i - $start);
+            $place = 10 ** (strlen($digits) - $i - 1);
+            $name = $names[$place];
+            $group = $d * $place;
+            $factor = intdiv($remaining, $group);
+            $term = $factor * $place;
+            $product = $term * $d;
+            $rest = $remaining - $product;
+            $last = $place === 1;
+            $prompt = $last ? "در $remaining چند دستهٔ $d تایی جا می‌شود؟ رقم یکان را بنویس."
+                : "برای $name، هر بار $place دستهٔ $d تایی را در نظر بگیر. چند بار در $remaining جا می‌شود؟";
+            $write('quotient', $factor, $prompt,
+                $factor === 0 ? "حتی یک گروه $group تایی هم جا نمی‌شود. در $name صفر بنویس."
+                    : "برای $name ببین بزرگ‌ترین مضرب $group که از $remaining بیشتر نمی‌شود، چند برابر $group است.",
+                $i - $start);
+            $board['terms'][] = $term;
+            // Keep an interior zero in the quotient without a redundant subtraction.
+            if (!$last && !$factor) continue;
 
             $board['rows'][] = ['minus' => true, 'cells' => array_fill(0, strlen($digits), '')];
-            $write('partial_product', $product, "حاصل ضرب $factor در $d را از یکان بنویس.",
-                'رقمی را که در خارج‌قسمت نوشتی در مقسوم‌علیه ضرب کن. از کادر رنگی شروع کن.',
-                $i + 1 - strlen((string) $product), true);
+            $write('partial_product', $product, "حاصل ضرب $term در $d را از یکان بنویس.",
+                $last ? "رقم یکان خارج‌قسمت را در $d ضرب کن."
+                    : "رقم $factor در $name یعنی $term. اول $factor را در $d ضرب کن و بعد حاصل را $place برابر کن.",
+                strlen($digits) - strlen((string) $product), true);
 
             $board['rows'][] = ['minus' => false, 'cells' => array_fill(0, strlen($digits), '')];
             $write($last ? 'remainder' : 'difference', $rest,
-                $last ? "از $part عدد $product را کم کن و باقی‌مانده را از یکان بنویس."
-                    : "از $part عدد $product را کم کن و حاصل را بنویس.",
-                "تفریق کن. عددی که می‌ماند باید از $d کوچک‌تر باشد.", $i + 1 - strlen((string) $rest), true);
-            if (!$last) {
-                $write('bring_down', (int) $digits[$i + 1], 'رقم بعدی مقسوم را پایین بیاور.',
-                    'به رقم رنگی بالای تقسیم نگاه کن و همان را کنار حاصل تفریق بنویس.', $i + 1);
-                $part = $rest * 10 + (int) $digits[$i + 1];
-            }
+                $last ? "از $remaining عدد $product را کم کن و باقی‌مانده را از یکان بنویس."
+                    : "از $remaining عدد $product را کم کن. از یکان شروع کن.",
+                $last ? "باقی‌مانده باید از $d کوچک‌تر باشد."
+                    : "یکان را از یکان و دهگان را از دهگان کم کن. حاصل باید از $group کوچک‌تر باشد.",
+                strlen($digits) - strlen((string) $rest), true);
+            $remaining = $rest;
         }
 
         return ['expression' => "$n ÷ $d", 'stages' => $stages, 'solution' => $board];

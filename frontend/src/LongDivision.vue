@@ -18,7 +18,7 @@ const step = computed(() => question.value?.step)
 const localize = value => String(value).replace(/[0-9]/g, d => fa(d))
 const tips = {
   divisor:'تعداد گروه‌ها را دوباره پیدا کن.',
-  quotient:'چند دسته جا می‌شود؟ بیشتر از عدد آبی نشود!',
+  quotient:'به ارزش رقم دقت کن. حاصل ضرب نباید از عدد آبی بزرگ‌تر شود.',
   partial_product:'یک بار دیگر ضرب کن. از سمت راست بنویس.',
   difference:'دو عدد را زیر هم کم کن.',
   bring_down:'رقم آبی مقسوم را پایین بیاور.',
@@ -112,7 +112,7 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
         <TeacherHint v-if="hint" :message="hint" @close="hint=''" />
       </template>
       <template v-else-if="question.finished">
-        <ChicoNote>آفرین {{ player.first_name }}! {{ next ? 'تقسیم را درست انجام دادی.' : 'هر پنج مرحله را کامل کردی!' }}</ChicoNote>
+        <ChicoNote>آفرین {{ player.first_name }}! {{ next ? 'تقسیم را درست انجام دادی.' : 'همهٔ مرحله‌ها را کامل کردی!' }}</ChicoNote>
         <DivisionBoard :question="question" />
         <q-btn v-if="next" color="primary" :disable="busy" :label="next===question.skill ? 'تمرین بعدی' : 'مرحلهٔ بعدی'" @click="start(next)" />
         <q-btn v-else label="بازگشت به بازی ریاضی" :to="path+'/math'" color="primary" />
