@@ -8,6 +8,7 @@ class GameAccess
 {
     public const LABELS = [
         'multiplication' => 'جدول ضرب', 'division' => 'بازی تقسیم‌ها',
+        'factory' => 'کارخانه ضرب', 'estimate' => 'شهر تقریب',
         'columns' => 'تقسیم ستونی', 'area' => 'کاشی‌کار مدرسه', 'fractions' => 'کسرها',
         'map' => 'نقشه‌خوانی', 'punctuation' => 'نشانه‌های نگارشی',
         'prediction' => 'حدس و پیش‌بینی', 'energy' => 'انرژی‌ها', 'electricity' => 'برق و مدار',
@@ -16,6 +17,8 @@ class GameAccess
     public static function labGame(string $skill): string
     {
         return match (true) {
+            str_starts_with($skill, 'mul_') => 'factory',
+            str_starts_with($skill, 'est_') => 'estimate',
             str_starts_with($skill, 'area') => 'area',
             str_starts_with($skill, 'column_') => 'columns',
             $skill === 'division' => 'division',

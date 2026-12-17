@@ -12,6 +12,7 @@ class MathLab
     ];
 
     public const SKILLS = [
+        ...Workshop::SKILLS,
         'column_1' => 'تقسیم ستونی • دسته‌های مساوی',
         'column_2' => 'تقسیم ستونی • باقی‌مانده',
         'column_3' => 'تقسیم ستونی • خارج‌قسمت دورقمی',
@@ -37,6 +38,7 @@ class MathLab
     ];
 
     public const STAGES = [
+        ...Workshop::STAGES,
         'divisor' => 'پیدا کردن مقسوم‌علیه',
         'partial_product' => 'ضرب در مقسوم‌علیه',
         'difference' => 'تفریق در تقسیم',
@@ -80,6 +82,10 @@ class MathLab
 
     public static function generate(string $skill): array
     {
+        if (isset(Workshop::SKILLS[$skill])) {
+            $count = Workshop::LEVELS[GameAccess::labGame($skill)][$skill];
+            return Workshop::generate($skill, random_int(0, $count - 1));
+        }
         if (isset(self::COLUMN_LEVELS[$skill])) return LongDivision::generate($skill);
         $d = random_int(3, 6);
         $a = random_int(1, $d - 1);
@@ -242,6 +248,11 @@ class MathLab
     public static function correct(array $stage, array $answer): bool
     {
         $expected = $stage['expected'];
+        if (($stage['kind'] ?? '') === 'axis') {
+            return array_is_list($answer) && count($answer) === 1 && is_int($answer[0])
+                && $answer[0] >= 0 && $answer[0] <= 4000 && abs($answer[0] - $expected[0]) <= 100;
+        }
+        if (isset(Workshop::STAGES[$stage['key'] ?? ''])) return $answer === $expected;
         if (!array_is_list($answer) || array_filter($answer, fn ($v) => !is_int($v) || $v < 0 || $v > (in_array($stage['key'] ?? '', ['area_part', 'area_sum'], true) ? 10000 : 100))) {
             return false;
         }

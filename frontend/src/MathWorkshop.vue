@@ -23,6 +23,12 @@ const path = '/play/' + encodeURIComponent(props.token)
           <div class="example" dir="ltr" aria-hidden="true"><b>۸۴</b><b>۴</b><b>−۸</b><b>۲۱</b></div>
           <strong>تقسیم ستونی</strong><span>رقم به رقم با چیکو</span>
         </router-link>
+        <router-link v-if="games.factory" :to="path + '/math/factory'" class="math-card factory">
+          <div class="scene" aria-hidden="true">🏭</div><strong>کارخانه ضرب</strong><span>ضرب فرایندی، رقم به رقم</span>
+        </router-link>
+        <router-link v-if="games.estimate" :to="path + '/math/estimate'" class="math-card estimate">
+          <div class="scene" aria-hidden="true">🎯</div><strong>شهر تقریب</strong><span>نزدیک‌ترین عدد را پیدا کن!</span>
+        </router-link>
         <router-link v-if="games.fractions" :to="path + '/math/fractions'" class="math-card fractions">
           <img :src="fractionPicture" alt="" />
           <strong>بازی کسرها</strong><span>با پیتزا، شکلات و رنگ‌آمیزی یاد بگیر!</span>
@@ -44,6 +50,9 @@ h1 { margin:0; font-size:clamp(1.2rem,4vw,1.6rem); }
 .division { background:#e4f7ed; color:#24574e; }
 .area { background:#e4efff; color:#24578a; container-type:inline-size; }
 .tile-icon { width:100%; aspect-ratio:8/5; display:grid; place-items:center; font-size:60cqw; line-height:1; font-family:Arial,sans-serif; }
+.factory { background:#eee5ff; container-type:inline-size; }
+.estimate { background:#d8f6f3; color:#145957; container-type:inline-size; }
+.scene { display:grid; place-items:center; width:100%; aspect-ratio:8/5; font-size:43cqw; }
 .fractions { background:#fff3d8; color:#70452d; }
 .math-card img { width:100%; aspect-ratio:8/5; object-fit:contain; border-radius:.8rem; }
 .math-card strong { font-size:1.3rem; }

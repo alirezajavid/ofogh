@@ -42,7 +42,7 @@ class GameScores
             $map = $maps->get($student->id);
             $games = [];
             $games['multiplication'] = self::result((int) ($m->correct ?? 0), (int) ($m->total ?? 0), (int) ($m->correct ?? 0));
-            foreach (['fractions', 'division', 'area', 'columns'] as $name) {
+            foreach (['fractions', 'division', 'area', 'columns', 'factory', 'estimate'] as $name) {
                 $items = $l->filter(fn ($row) => GameAccess::labGame($row->skill) === $name);
                 $correct = (int) $items->sum('correct');
                 $games[$name] = self::result($correct, (int) $items->sum('total'), $correct);
@@ -54,7 +54,7 @@ class GameScores
             }
             $games['map'] = self::result((int) ($map->visited ?? 0), $destinations, (int) ($map->points ?? 0), null) + ['runs' => (int) ($map->runs ?? 0)];
             $subjects = [];
-            foreach (['math' => ['multiplication','fractions','division','area','columns'], 'science' => ['prediction','energy','electricity'], 'literature' => ['punctuation']] as $subject => $keys) {
+            foreach (['math' => ['multiplication','fractions','division','area','columns','factory','estimate'], 'science' => ['prediction','energy','electricity'], 'literature' => ['punctuation']] as $subject => $keys) {
                 $items = collect($keys)->map(fn ($key) => $games[$key]);
                 $subjects[$subject] = self::result((int) $items->sum('correct'), (int) $items->sum('total'), (int) $items->sum('points'));
             }

@@ -1,22 +1,35 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
+import WorkshopBoard from './WorkshopBoard.vue'
 import DivisionBoard from './DivisionBoard.vue'
 import ChicoNote from './ChicoNote.vue'
 import TeacherHint from './TeacherHint.vue'
 
-const props = defineProps({ token: String })
+const props = defineProps({ token: String, game: { type:String, default:'columns' } })
+const workshop = computed(() => props.game !== 'columns')
+const title = computed(() => ({factory:'کارخانه ضرب', estimate:'شهر تقریب',columns:'تقسیم ستونی'})[props.game])
+const keypad = ref(null)
 const path = '/play/' + encodeURIComponent(props.token)
 const player = ref(null), question = ref(null)
 const busy = ref(false), error = ref(''), hint = ref(''), misses = ref(0)
-const levels = computed(() => Object.keys(player.value?.columnLevels || {}))
+const limits = computed(() => workshop.value ? player.value?.workshops[props.game] : player.value?.columnLevels)
+const levels = computed(() => Object.keys(limits.value || {}))
 const count = skill => Number(player.value.progress[skill] || 0)
-const done = skill => count(skill) >= player.value.columnLevels[skill]
+const done = skill => count(skill) >= limits.value[skill]
 const locked = index => levels.value.slice(0,index).some(key => !done(key))
 const next = computed(() => levels.value.find(key => !done(key)))
 const step = computed(() => question.value?.step)
 const localize = value => String(value).replace(/[0-9]/g, d => fa(d))
 const tips = {
+  place_value:'رقم و ارزش آن را دوباره بررسی کن.',
+  carry:'عدد قرمز را هم به حاصل اضافه کن.',
+  tens_product:'یکان حاصل ضرب در دهگان صفر است.',
+  column_add:'رقم‌های همین ستون را جمع کن.',
+  half_up:'اگر فاصله‌ها برابرند، به سمت عدد بزرگ‌تر برو.',
+  line_position:'فاصلهٔ دو خط کوچک ۱۰۰ واحد است.',
+  tonnes:'هر هزار کیلوگرم یک تن است.',
+  estimate_calc:'با عددهای گرد شده حساب کن.',
   divisor:'تعداد گروه‌ها را دوباره پیدا کن.',
   quotient:'به ارزش رقم دقت کن. حاصل ضرب نباید از عدد آبی بزرگ‌تر شود.',
   partial_product:'یک بار دیگر ضرب کن. از سمت راست بنویس.',
@@ -72,6 +85,10 @@ function answer(digit) {
 }
 function keydown(event) {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || !step.value) return
+  if (workshop.value) {
+    keypad.value?.handleKey(event)
+    return
+  }
   const key = event.key.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c))
     .replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))
   if (/^[0-9]$/.test(key)) answer(Number(key))
@@ -82,38 +99,44 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
 <template>
   <main class="layout player child-layout division" dir="rtl">
     <header class="split">
-      <h1>تقسیم ستونی</h1>
+      <h1>{{ title }}</h1>
       <button v-if="question" :disabled="busy" @click="menu">مرحله‌ها</button>
       <router-link v-else :to="path+'/math'">بازی ریاضی</router-link>
     </header>
     <p v-if="error" role="alert">{{ error }} <button v-if="!player" @click="load">تلاش دوباره</button></p>
     <q-spinner v-if="!player && busy" size="2rem" />
     <section v-if="player && !question" class="panel stack">
-      <ChicoNote>{{ player.first_name }} جان، هر بار یک رقم در خانهٔ زرد بنویس.</ChicoNote>
+      <ChicoNote>{{ player.first_name }} جان، {{ game==='estimate' ? 'با هم از ایستگاه‌های شهر تقریب عبور کنیم!' : 'هر بار یک رقم در خانهٔ زرد بنویس.' }}</ChicoNote>
       <button v-for="(key,i) in levels" :key="key" class="level" :disabled="busy || locked(i) || done(key)" @click="start(key)">
         <b>{{ done(key) ? '⭐' : locked(i) ? '🔒' : fa(i+1) }}</b>
         <span>{{ player.skills[key].split('•').pop() }}</span>
-        <small>{{ fa(count(key)) }} از {{ fa(player.columnLevels[key]) }}</small>
+        <small>{{ fa(count(key)) }} از {{ fa(limits[key]) }}</small>
       </button>
       <strong v-if="!next">آفرین! همهٔ مرحله‌ها را کامل کردی.</strong>
     </section>
     <section v-else-if="question" class="panel exercise">
-      <small>{{ player.skills[question.skill] }} · تمرین {{ fa(count(question.skill)+(question.finished ? 0 : 1)) }} از {{ fa(player.columnLevels[question.skill]) }}</small>
+      <small>{{ player.skills[question.skill] }} · {{ question.review ? 'مرور' : 'تمرین' }} {{ fa(count(question.skill)+(question.finished ? 0 : 1)) }} از {{ fa(limits[question.skill]) }}</small>
       <q-linear-progress rounded size="9px" color="secondary" :value="question.finished ? 1 : question.index/question.total" />
       <template v-if="step">
-        <p aria-live="polite">{{ localize(step.prompt) }}</p>
-        <div v-if="step.baskets" class="baskets"><span v-for="i in step.baskets" :key="i">🧺</span></div>
-        <DivisionBoard :question="question" :wrong="misses>0" />
-        <ChicoNote v-if="misses" :key="misses">{{ tips[step.key] }} دوباره امتحان کن.</ChicoNote>
-        <div dir="ltr" class="digits" aria-label="انتخاب رقم">
-          <button v-for="n in 10" :key="n" :disabled="busy || !!hint" @click="answer(n-1)">{{ fa(n-1) }}</button>
-        </div>
+        <WorkshopBoard v-if="workshop" ref="keypad" :key="question.id+'-'+question.index"
+          :question="question" :busy="busy || !!hint" :misses="misses"
+          :tip="tips[step.key]" @answer="answer" />
+        <template v-else>
+          <p aria-live="polite">{{ localize(step.prompt) }}</p>
+          <div v-if="step.baskets" class="baskets"><span v-for="i in step.baskets" :key="i">🧺</span></div>
+          <DivisionBoard :question="question" :wrong="misses>0" />
+          <ChicoNote v-if="misses" :key="misses">{{ tips[step.key] }} دوباره امتحان کن.</ChicoNote>
+          <div dir="ltr" class="digits" aria-label="انتخاب رقم">
+            <button v-for="n in 10" :key="n" :disabled="busy || !!hint" @click="answer(n-1)">{{ fa(n-1) }}</button>
+          </div>
+        </template>
         <q-btn outline color="secondary" label="خانم طوسی کمک!" :disable="busy || !!hint" @click="run(() => send('hint'))" />
         <TeacherHint v-if="hint" :message="hint" @close="hint=''" />
       </template>
       <template v-else-if="question.finished">
-        <ChicoNote>آفرین {{ player.first_name }}! {{ next ? 'تقسیم را درست انجام دادی.' : 'همهٔ مرحله‌ها را کامل کردی!' }}</ChicoNote>
-        <DivisionBoard :question="question" />
+        <ChicoNote>آفرین {{ player.first_name }}! {{ next ? 'تمرین را درست انجام دادی.' : 'همهٔ مرحله‌ها را کامل کردی!' }}</ChicoNote>
+        <WorkshopBoard v-if="workshop" :question="question" />
+        <DivisionBoard v-else :question="question" />
         <q-btn v-if="next" color="primary" :disable="busy" :label="next===question.skill ? 'تمرین بعدی' : 'مرحلهٔ بعدی'" @click="start(next)" />
         <q-btn v-else label="بازگشت به بازی ریاضی" :to="path+'/math'" color="primary" />
       </template>
@@ -129,6 +152,7 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
 .level b { background:#644595; color:white; text-align:center; border-radius:50%; line-height:34px; }
 .level:disabled { filter:grayscale(.6); opacity:.72; }
 .exercise { display:grid; gap:10px; text-align:center; padding:clamp(10px,3vw,20px); }
+.exercise small { text-wrap:balance; }
 .exercise p { font-size:19px; margin:0; font-weight:bold; }
 .baskets { font-size:21px; }
 .digits { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }

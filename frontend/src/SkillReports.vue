@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { fa } from './api'
 const props = defineProps({ students:Array, busy:Boolean })
 const subjects = { math:'ریاضی', science:'علوم', literature:'فارسی و نگارش', map:'نقشه‌خوانی' }
-const games = { multiplication:'جدول ضرب', fractions:'کسرها', division:'تقسیم', area:'ضرب مساحتی', columns:'تقسیم ستونی', prediction:'پیش‌بینی', energy:'انرژی', electricity:'مهندس کوچک برق', punctuation:'نشانه‌های نگارشی', map:'نقشه‌خوانی' }
+const games = { multiplication:'جدول ضرب', fractions:'کسرها', division:'تقسیم', area:'ضرب مساحتی', columns:'تقسیم ستونی', factory:'کارخانه ضرب', estimate:'شهر تقریب', prediction:'پیش‌بینی', energy:'انرژی', electricity:'مهندس کوچک برق', punctuation:'نشانه‌های نگارشی', map:'نقشه‌خوانی' }
 const labels = { strong:'عملکرد خوب', learning:'در حال یادگیری', practice:'نیاز به تمرین', insufficient:'داده ناکافی', progress:'پیشرفت مقصدها' }
 const sort = ref('points'), filter = ref('all')
 const sorted = computed(() => {

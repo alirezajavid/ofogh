@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\GameAccess;
 use App\Services\MathLab;
 use App\Services\LongDivision;
+use App\Services\Workshop;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -16,13 +17,25 @@ class MathLabController extends Controller
         return DB::table('students')->where('token', $token);
     }
 
+    private function workshopLevels(int $studentId): array
+    {
+        $levels = Workshop::LEVELS;
+        $helped = DB::table('lab_questions')->where('student_id', $studentId)
+            ->whereIn('skill', array_keys(Workshop::SKILLS))->whereNotNull('completed_at')
+            ->where('review', false)->where('had_help', true)->distinct()->pluck('skill');
+        foreach ($helped as $skill) {
+            $levels[GameAccess::labGame($skill)][$skill] += 2;
+        }
+        return $levels;
+    }
+
     public function home(string $token): array
     {
         $student = $this->student($token)->firstOrFail();
         $progress = DB::table('lab_questions')->where('student_id', $student->id)
             ->whereNotNull('completed_at')->selectRaw('skill, COUNT(*) AS completed')
             ->groupBy('skill')->pluck('completed', 'skill');
-        return ['first_name' => $student->first_name, 'nickname' => $student->nickname, 'skills' => MathLab::SKILLS, 'progress' => $progress, 'columnLevels' => MathLab::COLUMN_LEVELS];
+        return ['first_name' => $student->first_name, 'nickname' => $student->nickname, 'skills' => MathLab::SKILLS, 'progress' => $progress, 'columnLevels' => MathLab::COLUMN_LEVELS, 'workshops' => $this->workshopLevels($student->id)];
     }
 
     private function currentStep(array $step): array
@@ -55,8 +68,10 @@ class MathLabController extends Controller
         return DB::transaction(function () use ($token, $data) {
             $student = $this->student($token)->lockForUpdate()->firstOrFail();
             $query = DB::table('lab_questions')->where('student_id', $student->id)->where('skill', $data['skill']);
-            GameAccess::check($student->teacher_id, GameAccess::labGame($data['skill']));
+            $game = GameAccess::labGame($data['skill']);
+            GameAccess::check($student->teacher_id, $game);
             $levels = isset(MathLab::COLUMN_LEVELS[$data['skill']]) ? MathLab::COLUMN_LEVELS : MathLab::AREA_LEVELS;
+            if (isset(Workshop::LEVELS[$game])) $levels = $this->workshopLevels($student->id)[$game];
             $limit = $levels[$data['skill']] ?? null;
             if ($limit !== null) {
                 foreach ($levels as $skill => $required) {
@@ -80,7 +95,18 @@ class MathLabController extends Controller
                 $latestIds = (clone $query)->whereNotNull('completed_at')->selectRaw('MAX(id) AS id')->groupBy('problem_key');
                 $review = DB::table('lab_questions')->whereIn('id', $latestIds)->where('had_help', true)->oldest('id')->first();
             }
-            if ($data['skill'] === 'column_6') {
+            if (isset(Workshop::LEVELS[$game])) {
+                $base = Workshop::LEVELS[$game][$data['skill']];
+                $position = (clone $query)->whereNotNull('completed_at')->count();
+                if ($position >= $base) {
+                    // Prioritize difficult questions, then a different exercise in the same skill.
+                    $review = (clone $query)->where('review', false)->whereNotNull('completed_at')
+                        ->orderByDesc('had_help')->orderBy('id')->offset($position - $base)->firstOrFail();
+                    $generated = null;
+                } else {
+                    $generated = Workshop::generate($data['skill'], $position);
+                }
+            } elseif ($data['skill'] === 'column_6') {
                 $position = (clone $query)->whereNotNull('completed_at')->count();
                 [$n, $d] = LongDivision::PRACTICE[$position];
                 $generated = LongDivision::problem($n, $d, false, true);
@@ -106,7 +132,7 @@ class MathLabController extends Controller
     {
         $rules = ['id' => 'required|integer|min:1', 'index' => 'required|integer|min:0'];
         if (!$hint) {
-            $rules += ['answer' => 'present|array|max:24', 'answer.*' => 'integer|between:0,10000'];
+            $rules += ['answer' => 'present|array|max:24', 'answer.*' => 'integer|between:0,100000'];
         }
         $data = $request->validate($rules);
         return DB::transaction(function () use ($token, $data, $hint) {

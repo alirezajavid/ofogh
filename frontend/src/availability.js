@@ -2,7 +2,7 @@ import { shallowRef } from 'vue'
 import { api } from './api'
 
 export const games = shallowRef({})
-export const mathGames = ['multiplication', 'division', 'fractions', 'area', 'columns']
+export const mathGames = ['multiplication', 'division', 'fractions', 'area', 'columns', 'factory', 'estimate']
 export const scienceGames = ['energy', 'electricity', 'prediction']
 
 export async function checkRoute(to) {
