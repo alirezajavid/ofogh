@@ -168,7 +168,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <h2>{{ area ? player.first_name + ' جان، ' : '' }}{{ step.prompt }}</h2>
         <AreaTiles v-if="area" :step="step" v-model="equation" :busy="busy"
           :wrong="question.feedback === 'wrong'" @submit="answer && !busy && act(false)"
-          :selected="integer(number)" @cut="number=String($event)" />
+          :selected="integer(number)" @cut="number=String($event)" @sum="number=$event" />
         <FractionShape v-for="(bar,i) in step.bars || []" :key="question.id+'-'+question.index+'-'+i" :parts="bar.parts" :painted="bar.painted" :model="model" />
         <FractionShape v-if="step.kind === 'partition'" :parts="Math.min(15, Math.max(1, integer(number) || 1))" :model="model" />
         <FractionShape v-if="step.kind === 'cells'" :parts="step.parts" :painted="step.painted" :mode="step.mode" :selected="selected" :model="model" :interactive="!busy" @toggle="toggle" />
@@ -192,7 +192,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <div v-if="step.kind === 'partition'" class="lab-models" dir="ltr">
           <button v-for="n in 15" :key="n" :class="{active:integer(number)===n}" :aria-pressed="integer(number)===n" @click="number=String(n)">{{ fa(n) }}</button>
         </div>
-        <q-input v-if="step.kind === 'number'" v-model="number" outlined inputmode="numeric" label="عدد پاسخ"  :maxlength="area ? 4 : 3" @keyup.enter="answer && !busy && act(false)" />
+        <q-input v-if="step.kind === 'number' && !(area && step.active === 4)" v-model="number" outlined inputmode="numeric" label="عدد پاسخ"  :maxlength="area ? 4 : 3" @keyup.enter="answer && !busy && act(false)" />
         <div v-if="step.kind === 'fraction'" class="lab-fraction">
           <q-input v-model="numerator" outlined inputmode="numeric" label="صورت" maxlength="3" />
           <div class="lab-fraction-line"></div>
@@ -201,7 +201,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <div v-if="step.kind === 'compare'" class="lab-models compare" dir="ltr">
           <button v-for="(symbol,i) in ['<','=','>']" :key="symbol" :class="{active:comparison===i}" :aria-pressed="comparison===i" @click="comparison=i">{{ symbol }}</button>
         </div>
-        <p v-if="feedback" aria-live="polite" :class="['lab-feedback', {'lab-retry':feedback.startsWith('هنوز')}]">{{ feedback }}</p>
+        <p v-if="feedback && !(area && step.active === 4 && question.feedback === 'correct')" aria-live="polite" :class="['lab-feedback', {'lab-retry':feedback.startsWith('هنوز')}]">{{ feedback }}</p>
         <TeacherHint v-if="hint" :key="hintVisit" :message="hint" @close="hint = ''" />
         <q-btn color="primary" label="بررسی پاسخ" :loading="busy" :disable="answer===null" @click="act(false)" />
         <q-btn outline color="secondary" label="خانم طوسی کمک !" :disable="busy" @click="act(true)" />

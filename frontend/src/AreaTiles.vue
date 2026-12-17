@@ -1,8 +1,9 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import ColumnSum from './ColumnSum.vue'
 import { fa } from './api'
 const props = defineProps({ step: Object, selected: Number, busy: Boolean, wrong: Boolean })
-const emit = defineEmits(['cut', 'submit'])
+const emit = defineEmits(['cut', 'submit', 'sum'])
 const equation = defineModel({ type: Array, required: true })
 function enter(event, index) {
   if (index === 2) emit('submit')
@@ -115,14 +116,8 @@ function cellColor(r,c) {
       </g>
     </svg>
     <p v-if="step.axis" class="cut-help">{{ selected ? 'مرز انتخاب‌شده: '+fa(selected) : 'روی خط بین کاشی‌ها بزن.' }}</p>
-    <div v-if="step.active === 4" class="column-sum" dir="ltr" aria-label="جمع ستونی حاصل ضرب‌ها">
-      <div v-for="({r,c,i},position) in parts" :key="i" class="sum-row">
-        <span class="sum-sign">{{ position === parts.length - 1 ? '+' : '' }}</span>
-        <span v-for="(digit,j) in String(r*c).padStart(4,' ').split('')" :key="j" class="sum-digit">{{ digit === ' ' ? '' : fa(Number(digit)) }}</span>
-      </div>
-      <div class="sum-line"></div>
-    </div>
-
+    <ColumnSum v-if="step.active === 4" :addends="parts.map(({r,c}) => r*c)"
+      :busy="busy" @complete="emit('sum', $event)" />
   </div>
 </template>
 <style scoped>
@@ -150,9 +145,4 @@ svg { width:100%; max-height:330px; }
 .equation input { width:100%; min-width:0; height:44px; border:1px solid #526781; border-radius:7px; background:white; text-align:center; font:inherit; }
 .equation input:focus { outline:3px solid #6443c0; }
 .equation span { font-size:18px; line-height:1; }
-.column-sum { width:max-content; max-width:100%; margin:0 auto; padding:12px 18px; border-radius:16px; background:#f4efff; color:#29334b; font-size:clamp(1.7rem,7vw,2.4rem); font-weight:bold; }
-.sum-row { display:grid; grid-template-columns:repeat(5,1.05em); gap:.12em; align-items:center; line-height:1.55; }
-.sum-digit { text-align:center; }
-.sum-sign { text-align:center; }
-.sum-line { border-top:3px solid currentColor; margin-top:.15em; }
 </style>
