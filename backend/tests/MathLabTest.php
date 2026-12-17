@@ -25,6 +25,19 @@ class MathLabTest extends TestCase
         }
     }
 
+    public function test_area_requires_both_dimensions_and_the_product(): void
+    {
+        $visual = ['rows' => 23, 'cols' => 14, 'rowCut' => 20, 'colCut' => 10];
+        foreach ([[20, 10], [20, 4], [3, 10], [3, 4]] as $i => [$r, $c]) {
+            $step = MathLab::areaPart($visual + ['active' => $i, 'kind' => 'number', 'expected' => [$r*$c]]);
+            $this->assertTrue(MathLab::correct($step, [$r, $c, $r*$c]));
+            $this->assertTrue(MathLab::correct($step, [$c, $r, $r*$c]));
+            $this->assertFalse(MathLab::correct($step, [$r*$c]));
+            $this->assertFalse(MathLab::correct($step, [1, $r*$c, $r*$c]));
+            $this->assertFalse(MathLab::correct($step, [$r, $c, $r*$c+1]));
+        }
+    }
+
     public function test_fraction_equivalence_and_zero_denominator(): void
     {
         $step = ['kind' => 'fraction', 'expected' => [1, 6], 'exact' => false];

@@ -22,6 +22,7 @@ const chicoIndex = computed(() => Math.max(0, Object.keys(areaLevels).reduce((to
 const chicoEffect = computed(() => ['fly','bounce','twirl','glow'][chicoIndex.value % 4])
 let modelQuestionId = null
 const selected = ref([]), number = ref(''), numerator = ref(''), denominator = ref(''), comparison = ref(null), shares = ref([])
+const equation = ref(['', '', ''])
 const step = computed(() => question.value?.step)
 const models = ['rectangle', 'chocolate', 'pizza', 'axis']
 function randomModel(questionId) {
@@ -45,6 +46,10 @@ const expressionTokens = computed(() => {
 const remaining = computed(() => (step.value?.total || 0) - shares.value.reduce((sum,n) => sum+n, 0))
 const answer = computed(() => {
   switch (step.value?.kind) {
+    case 'area_product': {
+      const values = equation.value.map(integer)
+      return values.includes(null) ? null : values
+    }
     case 'area_cut': return integer(number.value) === null ? null : [integer(number.value)]
     case 'cells': return selected.value
     case 'partition':
@@ -63,6 +68,7 @@ async function run(task) {
 function load() { return run(async () => { await api('/session'); player.value = await api(path + '/lab') }) }
 onMounted(load)
 function reset() {
+  equation.value = ['', '', '']
   selected.value = []; number.value = ''; numerator.value = ''; denominator.value = ''; comparison.value = null
   shares.value = Array.from({length:step.value?.groups || 0}, () => 0)
   hint.value = ''
@@ -160,7 +166,9 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
           </template>
         </div>
         <h2>{{ area ? player.first_name + ' جان، ' : '' }}{{ step.prompt }}</h2>
-        <AreaTiles v-if="area" :step="step" :selected="integer(number)" @cut="number=String($event)" />
+        <AreaTiles v-if="area" :step="step" v-model="equation" :busy="busy"
+          :wrong="question.feedback === 'wrong'" @submit="answer && !busy && act(false)"
+          :selected="integer(number)" @cut="number=String($event)" />
         <FractionShape v-for="(bar,i) in step.bars || []" :key="question.id+'-'+question.index+'-'+i" :parts="bar.parts" :painted="bar.painted" :model="model" />
         <FractionShape v-if="step.kind === 'partition'" :parts="Math.min(15, Math.max(1, integer(number) || 1))" :model="model" />
         <FractionShape v-if="step.kind === 'cells'" :parts="step.parts" :painted="step.painted" :mode="step.mode" :selected="selected" :model="model" :interactive="!busy" @toggle="toggle" />

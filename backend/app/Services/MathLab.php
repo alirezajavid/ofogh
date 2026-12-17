@@ -149,7 +149,7 @@ class MathLab
                 foreach ($parts as $i => [$height, $width]) {
                     if (!$height || !$width) continue;
                     $count++;
-                    $stages[] = $number('area_part', 'برای قطعه روشن چند کاشی لازم داریم؟', $height*$width, "تعداد ردیف‌ها را در تعداد ستون‌های این قطعه ضرب کن: $height × $width", $visual + ['active' => $i]);
+                    $stages[] = self::areaPart($visual + ['active' => $i]);
                 }
                 if ($count > 1) {
                     $stages[] = $number('area_sum', 'حالا همه کاشی‌ها را با هم جمع کن.', $rows*$cols, 'حاصل ضرب قطعه‌ها را با هم جمع کن.', $visual + ['active' => 4]);
@@ -212,11 +212,25 @@ class MathLab
         return compact('expression', 'stages');
     }
 
+    // Rebuild saved product-only steps from the original cuts when a game resumes.
+    public static function areaPart(array $visual): array
+    {
+        $i = $visual['active'];
+        $height = $i >= 2 ? $visual['rows'] - $visual['rowCut'] : $visual['rowCut'];
+        $width = $i % 2 ? $visual['cols'] - $visual['colCut'] : $visual['colCut'];
+        return self::step('area_part', 'area_product', 'ضرب و حاصلش را در قسمت مشخص‌شده بنویس.',
+            [$height, $width, $height * $width],
+            "این قسمت $height ردیف و $width ستون دارد. تعداد ردیف‌ها را در تعداد ستون‌ها ضرب کن.", $visual);
+    }
+
     public static function correct(array $stage, array $answer): bool
     {
         $expected = $stage['expected'];
         if (!array_is_list($answer) || array_filter($answer, fn ($v) => !is_int($v) || $v < 0 || $v > (in_array($stage['key'] ?? '', ['area_part', 'area_sum'], true) ? 10000 : 100))) {
             return false;
+        }
+        if ($stage['kind'] === 'area_product') {
+            return $answer === $expected || $answer === [$expected[1], $expected[0], $expected[2]];
         }
         if ($stage['kind'] === 'cells') {
             if (count($answer) !== $expected[0] || count(array_unique($answer)) !== count($answer)) {

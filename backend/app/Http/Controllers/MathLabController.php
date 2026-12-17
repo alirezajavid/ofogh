@@ -23,12 +23,18 @@ class MathLabController extends Controller
         return ['first_name' => $student->first_name, 'nickname' => $student->nickname, 'skills' => MathLab::SKILLS, 'progress' => $progress];
     }
 
+    private function currentStep(array $step): array
+    {
+        return $step['key'] === 'area_part' && $step['kind'] === 'number'
+            ? MathLab::areaPart($step) : $step;
+    }
+
     private function state(object $question): array
     {
         $problem = json_decode($question->problem, true, 512, JSON_THROW_ON_ERROR);
         $index = (int) $question->stage;
         $finished = $question->completed_at !== null;
-        $step = $finished ? null : $problem['stages'][$index];
+        $step = $finished ? null : $this->currentStep($problem['stages'][$index]);
         if ($step) {
             unset($step['expected'], $step['hint'], $step['exact']);
         }
@@ -102,7 +108,7 @@ class MathLabController extends Controller
                 return $this->state($q) + ['feedback' => 'resume'];
             }
             $problem = json_decode($q->problem, true, 512, JSON_THROW_ON_ERROR);
-            $step = $problem['stages'][$q->stage];
+            $step = $this->currentStep($problem['stages'][$q->stage]);
             $answer = $hint ? null : array_map('intval', $data['answer']);
             $correct = !$hint && MathLab::correct($step, $answer);
             $outcome = $hint ? 'hint' : ($correct ? 'correct' : 'wrong');
