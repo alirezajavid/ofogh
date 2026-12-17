@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { fa } from './api'
 const props = defineProps({ step: Object, selected: Number, busy: Boolean, wrong: Boolean })
 const emit = defineEmits(['cut', 'submit'])
@@ -16,6 +16,36 @@ const parts = computed(() => {
   if (!rowCut.value || !colCut.value) return []
   return [[rowCut.value,colCut.value],[rowCut.value,cols-colCut.value],[rows-rowCut.value,colCut.value],[rows-rowCut.value,cols-colCut.value]]
     .map(([r,c],i) => ({r,c,i})).filter(({r,c}) => r>0 && c>0)
+})
+const board = ref(null)
+const boardWidth = ref(0)
+watch(board, (el, _, onCleanup) => {
+  if (!el) return
+  const observer = new ResizeObserver(([entry]) => { boardWidth.value = entry.contentRect.width })
+  observer.observe(el)
+  onCleanup(() => observer.disconnect())
+})
+const unit = computed(() => boardWidth.value / props.step.cols)
+const activePart = computed(() => parts.value.find(part => part.i === props.step.active))
+// Keep the keypad outside narrow strips so it never changes the scale of the tiles.
+const outside = computed(() => activePart.value &&
+  (activePart.value.c * unit.value < 204 || activePart.value.r * unit.value < 60))
+function pieceStyle({r,c,i}) {
+  const { rows, cols } = props.step
+  return {
+    left: (i % 2 ? 100 * colCut.value / cols : 0) + '%',
+    top: (i >= 2 ? 100 * rowCut.value / rows : 0) + '%',
+    width: 100 * c / cols + '%', height: 100 * r / rows + '%',
+    backgroundColor: colors[i],
+  }
+}
+const equationStyle = computed(() => {
+  const { r, c, i } = activePart.value
+  if (outside.value) return { backgroundColor: colors[i] }
+  return {
+    left: ((i % 2 ? colCut.value : 0) + c / 2) * unit.value + 'px',
+    top: ((i >= 2 ? rowCut.value : 0) + r / 2) * unit.value + 'px',
+  }
 })
 function selectBoundary(event) {
   if (!props.step.axis) return
@@ -46,27 +76,31 @@ function cellColor(r,c) {
 <template>
   <div class="tile-board">
     <strong>{{ fa(step.rows) }} ردیف و {{ fa(step.cols) }} ستون</strong>
-    <div v-if="step.kind === 'area_product'" dir="ltr" class="diagram"
-      :style="{gridTemplateColumns: colCut < step.cols ? 'auto minmax(0, 1.25fr) minmax(0, 1fr)' : 'auto minmax(0, 1fr)'}">
-      <span></span>
-      <b>{{ fa(colCut) }}</b>
-      <b v-if="colCut < step.cols">{{ fa(step.cols - colCut) }}</b>
-      <template v-for="{r,c,i} in parts" :key="i">
-        <b v-if="i % 2 === 0">{{ fa(r) }}</b>
-        <div class="piece" :class="{current:i===step.active, wrong:wrong && i===step.active}"
-          :style="{backgroundColor: colors[i], backgroundSize: (100/c)+'% '+(100/r)+'%'}">
-          <div v-if="i===step.active" class="equation" role="group" aria-label="ضرب این قسمت">
-            <template v-for="(label,j) in ['عامل اول','عامل دوم','حاصل ضرب']" :key="label">
-              <span v-if="j">{{ j===1 ? '×' : '=' }}</span>
-              <input :value="equation[j]" :aria-label="label" :disabled="busy" inputmode="numeric"
-                autocomplete="off" :maxlength="j===2 ? 4 : 2" :enterkeyhint="j===2 ? 'done' : 'next'"
-                @input="equation = equation.map((v,k) => k===j ? $event.target.value : v)"
-                @keydown.enter.prevent="enter($event,j)" />
-            </template>
-          </div>
-          <strong v-else-if="i<step.active">{{ fa(r) }} × {{ fa(c) }} = {{ fa(r*c) }}</strong>
+    <div v-if="step.kind === 'area_product'" dir="ltr" class="diagram">
+      <div ref="board" class="board" :class="{extended:outside}"
+        :style="{aspectRatio: step.cols + ' / ' + step.rows, maxWidth: (420 * step.cols / step.rows) + 'px'}">
+        <div v-for="part in parts" :key="part.i" class="piece" :style="pieceStyle(part)"
+          :class="{current:part.i===step.active, wrong:wrong && part.i===step.active}">
+          <b v-if="part.i<2" class="cols">{{ fa(part.c) }}</b>
+          <b v-if="part.i%2===0" class="rows">{{ fa(part.r) }}</b>
+          <svg :viewBox="'0 0 '+part.c+' '+part.r" aria-hidden="true">
+            <path v-for="n in part.c-1" :key="'c'+n" :d="'M'+n+' 0 V'+part.r" />
+            <path v-for="n in part.r-1" :key="'r'+n" :d="'M0 '+n+' H'+part.c" />
+          </svg>
+          <strong v-if="part.i<step.active && part.c*unit>=32 && part.r*unit>=24">
+            <template v-if="part.c*unit>=130">{{ fa(part.r) }} × {{ fa(part.c) }} = </template>{{ fa(part.r*part.c) }}
+          </strong>
         </div>
-      </template>
+        <div :class="['equation', {outside}]" :style="equationStyle" role="group" aria-label="ضرب این قسمت">
+          <template v-for="(label,j) in ['عامل اول','عامل دوم','حاصل ضرب']" :key="label">
+            <span v-if="j">{{ j===1 ? '×' : '=' }}</span>
+            <input :value="equation[j]" :aria-label="label" :disabled="busy" inputmode="numeric"
+              autocomplete="off" :maxlength="j===2 ? 4 : 2" :enterkeyhint="j===2 ? 'done' : 'next'"
+              @input="equation = equation.map((v,k) => k===j ? $event.target.value : v)"
+              @keydown.enter.prevent="enter($event,j)" />
+          </template>
+        </div>
+      </div>
     </div>
     <svg v-else :viewBox="'-1 -1 '+(step.cols+2)+' '+(step.rows+2)" :role="step.axis ? 'slider' : 'img'" :tabindex="step.axis ? 0 : undefined" :aria-valuemin="step.axis ? 1 : undefined" :aria-valuemax="step.axis ? (step.axis === 'row' ? step.rows : step.cols)-1 : undefined" :aria-valuenow="step.axis ? selected || 1 : undefined" aria-label="نقشه شطرنجی حیاط" :class="{ cutting: step.axis }" @click="selectBoundary" @keydown="moveBoundary">
       <g v-for="r in step.rows" :key="r">
@@ -97,20 +131,25 @@ svg { width:100%; max-height:330px; }
 .cutting { cursor:crosshair; touch-action:manipulation; }
 .cutting:focus-visible { outline:3px solid #234f91; }
 .cut-help { margin:0; color:#24578a; }
-.diagram { display:grid; gap:3px; align-items:stretch; font-weight:bold; font-size:18px; color:#17283c; }
-.diagram b { align-self:center; padding:2px; }
-.piece { display:grid; place-items:center; min-height:116px; border-radius:8px;
-  background-image:linear-gradient(to right,#ffffff96 1px,transparent 1px),linear-gradient(to bottom,#ffffff96 1px,transparent 1px); }
-.piece strong { background:#fffffff2; padding:4px; border-radius:8px; font-size:clamp(14px,3vw,19px); }
-.current { box-shadow:inset 0 0 0 3px #334155; }
-.wrong { box-shadow:inset 0 0 0 4px #bd1829; }
-.equation { font-size:18px; line-height:1.2; display:grid; grid-template-columns:1fr 16px 1fr; gap:4px 1px; align-items:center;
-  width:min(94%,132px); background:#ffffffeb; border-radius:10px; padding:5px; }
-.equation input { width:100%; min-width:0; height:42px; border:1px solid #526781; border-radius:7px; background:white; text-align:center; font:inherit; }
+.diagram { padding:28px 8px 0 30px; font-weight:bold; font-size:18px; line-height:1.2; color:#17283c; }
+.board { position:relative; width:100%; margin:auto; }
+.board.extended { margin-bottom:66px; }
+.piece { position:absolute; display:grid; place-items:center; }
+.piece svg { position:absolute; inset:0; height:100%; max-height:none; }
+.piece path { stroke:white; stroke-width:1; vector-effect:non-scaling-stroke; }
+.piece b { position:absolute; white-space:nowrap; font-size:18px; line-height:1; }
+.cols { bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); }
+.rows { right:calc(100% + 6px); top:50%; transform:translateY(-50%); }
+.piece strong { position:relative; white-space:nowrap; background:#fffffff2; padding:2px; border-radius:6px; font-size:16px; line-height:1; }
+.current::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 0 2px #17283c; }
+.wrong::after { box-shadow:inset 0 0 0 3px #bd1829; }
+.equation { position:absolute; transform:translate(-50%,-50%); display:grid; align-items:center;
+  grid-template-columns:44px 20px 44px 20px 60px; font-size:18px; font-weight:bold;
+  width:max-content; background:#fffffff5; border-radius:10px; padding:4px; }
+.equation.outside { top:calc(100% + 10px); left:50%; transform:translateX(-50%); }
+.equation input { width:100%; min-width:0; height:44px; border:1px solid #526781; border-radius:7px; background:white; text-align:center; font:inherit; }
 .equation input:focus { outline:3px solid #6443c0; }
 .equation span { font-size:18px; line-height:1; }
-.equation span:last-of-type { grid-column:1; justify-self:start; padding-left:3px; grid-row:2; }
-.equation input:last-child { grid-column:1 / -1; grid-row:2; width:calc(100% - 19px); justify-self:end; }
 .column-sum { width:max-content; max-width:100%; margin:0 auto; padding:12px 18px; border-radius:16px; background:#f4efff; color:#29334b; font-size:clamp(1.7rem,7vw,2.4rem); font-weight:bold; }
 .sum-row { display:grid; grid-template-columns:repeat(5,1.05em); gap:.12em; align-items:center; line-height:1.55; }
 .sum-digit { text-align:center; }
