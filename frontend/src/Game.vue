@@ -158,7 +158,7 @@ function retry() {
           <span class="game-choice-caption">آزمایش کن و یاد بگیر!</span>
         </router-link>
         <router-link v-if="games.social" class="game-choice game-choice-social" :to="path + '/social'">
-          <ValleyScene :level="10" />
+          <ValleyScene :level="12" />
           <span class="game-choice-title">مطالعات اجتماعی</span>
           <span class="game-choice-caption">از غار تا شهر</span>
         </router-link>

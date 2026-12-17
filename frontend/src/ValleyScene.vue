@@ -35,55 +35,123 @@ defineProps({ level: Number })
   <path d="M389 155C558 182 594 194 510 262S528 363 626 420" fill="none" stroke="#ffe49c" stroke-width="72"/>
   <path d="M389 155C558 182 594 194 510 262S528 363 626 420" fill="none" stroke="#39c4e7" stroke-width="57"/>
   <path class="water" d="M389 155C558 182 594 194 510 262S528 363 626 420" fill="none" stroke="#9dffff" stroke-width="5" stroke-dasharray="25 48" stroke-linecap="round"/>
-  <g v-for="(x,i) in [26,164,293,606,565,608,106,362,239]" :key="x" :transform="'translate('+x+' '+[193,174,159,236,319,360,370,211,353][i]+') scale('+(i%3+3)/6+')'"><use href="#svTree"/></g>
+  <g v-for="(x,i) in [26,164,293,606,565,608,106,372,239]" :key="x" :transform="'translate('+x+' '+[193,174,159,236,319,360,370,211,361][i]+') scale('+(i%3+3)/6+')'"><use href="#svTree"/></g>
   <path d="M-12 251L7 160L59 102L134 116L183 239Z" fill="#b77955" stroke="#845041" stroke-width="6" stroke-linejoin="round"/>
   <path d="M7 160L59 102L134 116L86 141L48 132Z" fill="#f3bd82"/>
   <path d="M30 245Q36 159 88 159Q131 161 139 242Z" fill="#523542"/>
+  <!-- Birds, painted rock, riverbank and animal tracks -->
+  <g class="birds" fill="none" stroke="#396076" stroke-width="3" stroke-linecap="round">
+    <path d="M377 42q9-2 14 7q4-9 13-7M411 30q6-2 10 5q5-7 11-5M345 30q7-2 10 5q5-7 11-5"/>
+  </g>
+  <path d="M64 147l6-9 24 6 8-11m-29 9-4 10m18-8 1 10m12-16 9-1m-8-2-4-7m4 7 4-6" fill="none" stroke="#794233" stroke-width="3" stroke-linecap="round"/>
+  <g v-for="(x,i) in [17,470,585,556,157,559,329,459,246,625,277,386]" :key="'tuft'+x" :transform="'translate('+x+' '+[268,244,251,340,376,193,263,361,197,288,389,378][i]+')'">
+    <path d="M0 0q-15-3-15-13q11 2 15 13q0-17 10-20q2 15-10 20" fill="#339a58"/>
+    <circle v-if="i%2" cy="-12" r="6" fill="#ff7c89"/><circle v-if="i%2" cy="-12" r="2.8" fill="#ffeb84"/>
+  </g>
+  <g v-for="x in [464,567]" :key="x" :transform="'translate('+x+' '+(x===464?269:293)+')'">
+    <path d="M0 0l-4-35M5 0l6-28" stroke="#528c40" stroke-width="4"/>
+    <path d="M-4-29l-2-12M10-25l2-10" stroke="#9e5533" stroke-width="7" stroke-linecap="round"/>
+    <ellipse rx="15" ry="7" fill="#75888a"/><ellipse cx="-4" cy="-3" rx="9" ry="4" fill="#b0bdb4"/>
+  </g>
+  <g transform="translate(497 309) rotate(68)">
+    <g class="fish"><path d="M-13 0q14-18 29 0q-14 16-29 0l-10 7V-7Z" fill="#ff974b"/><circle cx="8" cy="-2" r="2" fill="#453031"/></g>
+  </g>
+  <g v-if="level<7" transform="translate(291 207)">
+    <ellipse cy="28" rx="43" ry="8" fill="#6fb951"/>
+    <g stroke="#854930" fill="none" stroke-width="6" stroke-linecap="round">
+      <path d="M-23 27l5-25M20 27L16 0M-8 27V0M31 27L22 0"/>
+      <path d="M-20-45l-15-20m8 10-11-2M-14-46l10-17m-4 7 9-3" stroke-width="4"/>
+    </g>
+    <path d="M22-12q16-14 15-5l-7 14" fill="#fff4dd"/>
+    <ellipse rx="33" ry="18" fill="#c77c42"/>
+    <path d="M-27 4L-32-37L-14-37L-7 9" fill="#c77c42"/>
+    <path d="M-30-37q-26-19-24-3l19 11M-15-40q23-18 19-1l-14 14" fill="#ae613c"/>
+    <ellipse cx="-25" cy="-30" rx="19" ry="20" fill="#e69a54"/>
+    <ellipse cx="-38" cy="-21" rx="14" ry="10" fill="#ffdd9e"/>
+    <circle cx="-49" cy="-24" r="5" fill="#492d31"/><circle cx="-28" cy="-33" r="4" fill="#352836"/>
+    <path d="M-2-6h1m11 5h1m6-7h1" stroke="#ffe8b1" stroke-linecap="round" stroke-width="6"/>
+  </g>
+  <g v-if="level<5" fill="#a88e53">
+    <path v-for="i in 5" :key="i" :transform="'translate('+(219+i*21)+' '+(348-i*17+i%2*9)+') rotate(35)'" d="M-2 0q-10-2-2-11ZM2 0q10-2 2-11Z"/>
+  </g>
   <g v-if="level>=1" class="pop">
     <path d="M157 239h51l-9 24h-33Z" fill="#b76631"/>
     <circle v-for="i in 5" :key="i" :cx="156+i*9" :cy="235-i%2*6" r="7" fill="#ef4740"/>
   </g>
-  <g v-if="level>=2" transform="translate(124 237)">
+  <g v-if="level>=2" transform="translate(153 293) rotate(26)">
+    <g class="pop" stroke-linejoin="round">
+      <path d="M0 25V-35" stroke="#824226" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-25-35L10-31L13-15L-25-10Q-33-22-25-35Z" fill="#687888" stroke="#414555" stroke-width="3"/>
+      <path d="M-25-33L-17-20L-25-12Q-31-22-25-33" fill="#cce4dd"/>
+      <path d="M-6-32L5-15M5-32L-6-14" stroke="#fdd799" stroke-width="4"/>
+    </g>
+  </g>
+  <g v-if="level>=3" transform="translate(124 237)">
     <path d="M-27 4L24-4M25 5L-23-4" stroke="#83482f" stroke-width="9" stroke-linecap="round"/>
     <path class="flame" d="M0 0Q-30-5-13-34L-10-19Q3-38-2-53Q37-8 0 0" fill="#ff6a30"/>
     <path d="M0 0Q-14-4 3-27Q16-5 0 0" fill="#ffdf4a"/>
   </g>
-  <g v-if="level>=10" class="pop" fill="#f1b265" stroke="#ac613e" stroke-width="4">
+  <g v-if="level>=12" class="pop" fill="#f1b265" stroke="#ac613e" stroke-width="4">
     <path d="M183 157V101H450V157Z"/>
     <path v-for="x in [182,292,402]" :key="x" :transform="'translate('+x+' 0)'" d="M0 154V72H12V84H21V72H32V84H41V72H53V154Z"/>
     <path d="M319 72V24l48 12-48 13" fill="#ef4355"/>
     <path d="M311 129v-19h16v19Z" fill="#754034"/>
   </g>
   <g v-for="([x,y,s],i) in [[392,191,.84],[221,200,.8],[308,183,.72],[354,242,.85],[273,242,.8],[440,229,.75]]" :key="x" :transform="'translate('+x+' '+y+') scale('+s+')'">
-    <use v-if="level>=[5,6,6,7,8,10][i]" class="pop" href="#svHome"/>
+    <use v-if="level>=[6,7,7,8,9,12][i]" class="pop" href="#svHome"/>
   </g>
-  <g v-if="level>=4" class="pop">
+  <g v-if="level>=5" class="pop">
     <path d="M196 268H385L426 341H164Z" fill="#be743a" stroke="#ebaa5a" stroke-width="9" stroke-linejoin="round"/>
     <g v-for="n in 24" :key="n" :transform="'translate('+(199+(n-1)%8*26)+' '+(280+Math.floor((n-1)/8)*24)+')'">
-      <path d="M0 0V-24M0-8L-8-16M0-14L8-21" stroke-width="6" stroke-linecap="round" :stroke="level>=7?'#ffe15a':'#9fe550'"/>
+      <path d="M0 0V-24M0-8L-8-16M0-14L8-21" stroke-width="6" stroke-linecap="round" :stroke="level>=8?'#ffe15a':'#9fe550'"/>
     </g>
   </g>
-  <g v-if="level>=3" transform="translate(192 346)">
+  <g v-if="level>=4" transform="translate(192 346)">
     <path d="M-18 17v16M15 17v16" stroke="#603a37" stroke-width="8" stroke-linecap="round"/>
     <ellipse rx="35" ry="24" fill="#fff5df"/><ellipse cx="26" cy="-6" rx="18" ry="20" fill="#6d4543"/>
     <circle cx="31" cy="-10" r="4" fill="white"/><ellipse cx="14" cy="-24" rx="13" ry="6" fill="#704032"/>
   </g>
-  <g v-if="level>=9" transform="translate(411 324)">
+  <g v-if="level>=11" transform="translate(411 324)">
     <path d="M-47 0V-81H47V0" stroke="#884a37" fill="none" stroke-width="8"/>
     <rect x="-58" y="-25" width="116" height="36" rx="6" fill="#b16441"/>
     <path v-for="i in 5" :key="i" :transform="'translate('+(i*24-84)+' 0)'" d="M0-86h24v25a12 12 0 0 1-24 0Z" :fill="i%2?'#f05056':'#fff3cf'"/>
     <path v-for="x in [-30,0,30]" :key="x" :transform="'translate('+x+' -22)'" d="M-8 0Q-19-11-6-19L-9-26H9L6-19Q19-11 8 0Z" fill="#ffab61" stroke="#974835" stroke-width="2"/>
   </g>
+  <g v-if="level>=10" transform="translate(299 358)">
+    <g class="cart" stroke="#774431" stroke-width="4" stroke-linejoin="round">
+      <path d="M-68 3L-108-7" stroke-width="8" stroke-linecap="round"/>
+      <path v-for="x in [-39,0,39]" :key="x" :transform="'translate('+x+' -12)'" d="M-18 0Q-25-24-6-30L-11-38H10L6-30Q25-20 18 0Z" fill="#ffda79"/>
+      <path d="M-73-21H73L60 8H-60Z" fill="#c17438"/>
+      <path d="M-66-11H67" stroke="#ffb060"/>
+      <g v-for="x in [-38,38]" :key="x" :transform="'translate('+x+' 10)'">
+        <g class="wheel">
+          <circle r="21" fill="#ffcd80" stroke-width="6"/>
+          <path d="M-19 0H19M0-19V19M-13-13L13 13M13-13L-13 13"/>
+          <circle r="6" fill="#e7a656"/>
+        </g>
+      </g>
+    </g>
+  </g>
   <!-- Child guide -->
   <g transform="translate(78 327)" stroke-linecap="round">
     <ellipse cy="53" rx="52" ry="10" fill="#529456"/>
     <path d="M-15 48V25M16 48V25" stroke="#713e36" stroke-width="15"/>
-    <path d="M-21-8L-34 36H34L20-8Z" fill="#ee5066" stroke="#913946" stroke-width="4"/>
+    <g v-if="level<6">
+      <path d="M-24-9L-38 39L-23 34L-13 43L-1 35L10 43L20 34L35 39L24-9Z" fill="#e39744" stroke="#783e27" stroke-width="4"/>
+      <path d="M-24-6L23 22M-23 22L22-6" stroke="#76422a" stroke-width="6"/>
+      <path d="M-24 0Q-18 15-11 6Q-2 23 5 8Q18 14 24 0" fill="#ffe5ab"/>
+      <path d="M-24 27l4-3m11 5 3-4m14 4 3-2m10-2 3 3" stroke="#7e4627" stroke-width="6"/>
+    </g>
+    <path v-else d="M-21-8L-34 36H34L20-8Z" fill="#ee5066" stroke="#913946" stroke-width="4"/>
     <path d="M-23 3L-41 22M22 6L46-9" stroke="#ffb57b" stroke-width="13"/>
     <circle cy="-38" r="46" fill="#542f38"/><circle cx="-38" cy="-69" r="19" fill="#542f38"/>
     <ellipse cy="-30" rx="39" ry="34" fill="#ffbf89"/>
     <path d="M-41-42Q-28-97 38-59L42-37Q21-41 9-57Q-5-39-41-42" fill="#542f38"/>
-    <path d="M-37-65Q0-91 35-64" stroke="#19c9bb" stroke-width="9" fill="none"/>
+    <path d="M-37-65Q0-91 35-64" :stroke="level<6?'#bc6c36':'#19c9bb'" stroke-width="9" fill="none"/>
+    <g v-if="level<6" transform="translate(-32 -68) rotate(-35)" fill="#fff2cb">
+      <rect x="-12" y="-3" width="24" height="6"/>
+      <g v-for="x in [-11,11]" :key="x"><circle :cx="x" cy="-3" r="4"/><circle :cx="x" cy="3" r="4"/></g>
+    </g>
     <g class="blink" fill="#402a31"><ellipse v-for="x in [-16,16]" :key="x" :cx="x" cy="-30" rx="5" ry="8"/></g>
     <path d="M-8-16q8 11 16 0" fill="none" stroke="#942e36" stroke-width="4"/>
     <path d="M-28-19h4M24-19h4" stroke="#f88471" stroke-width="6"/>
@@ -92,6 +160,13 @@ defineProps({ level: Number })
 </template>
 <style scoped>
 svg{width:100%;display:block;overflow:hidden}
+.birds{animation:drift 6s ease-in-out infinite alternate}
+.fish{animation:swim 3s ease-in-out infinite alternate}
+.cart{animation:roll 1.6s ease-out}
+.wheel{animation:spin 1.6s ease-out}
+@keyframes swim{to{transform:translateX(-17px)}}
+@keyframes roll{from{transform:translateX(132px)}}
+@keyframes spin{from{transform:rotate(360deg)}}
 .cloud{animation:drift 9s ease-in-out infinite alternate}
 .water{animation:flow 3s linear infinite}
 .flame,.pop,.blink{transform-box:fill-box;transform-origin:center}
