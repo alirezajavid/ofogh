@@ -2,7 +2,7 @@
 defineProps({ tired:Boolean })
 </script>
 <template>
-  <svg :class="{tired}" viewBox="0 0 124 110" role="img" aria-label="نخودی، گربهٔ نارنجی" fill="#ff9c31" stroke="#823916" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+  <svg :class="{tired}" viewBox="0 0 124 110" role="img" aria-label="نخودی، گربه نارنجی" fill="#ff9c31" stroke="#823916" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
     <ellipse cx="62" cy="102" rx="36" ry="5" fill="#235472" opacity=".16" stroke="none"/>
     <g class="tail" fill="none">
       <path d="M75 91Q106 99 105 74Q103 61 114 60" stroke-width="17"/>

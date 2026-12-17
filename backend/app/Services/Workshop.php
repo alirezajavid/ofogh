@@ -107,7 +107,7 @@ class Workshop
                 'حاصل ضرب را با عدد سؤال مقایسه کن.',$i===0 ? 1 : 0,['choices'=>['بله','خیر']]);
         }
         if ($story && $i===3) $ask('interpret','number','پدر علی چند سال دارد؟','به حاصل ضرب ۵ سال اضافه کن.',53);
-        $solution = $board + ['summary'=>$story ? ['۲۳۲۲ نفر جا دارند. ۱۸ نفر جا نمی‌شوند.','۲۱۰ صفحه','۳۵۰ گرم','۴۸ به اضافهٔ ۵ می‌شود ۵۳ سال.','۱۰۲۰ کیلومتر، یعنی ۲۵ کیلومتر بیشتر از مسیر.'][$i] : "$expression = ".($a*$b)];
+        $solution = $board + ['summary'=>$story ? ['۲۳۲۲ نفر جا دارند. ۱۸ نفر جا نمی‌شوند.','۲۱۰ صفحه','۳۵۰ گرم','۴۸ به اضافه ۵ می‌شود ۵۳ سال.','۱۰۲۰ کیلومتر، یعنی ۲۵ کیلومتر بیشتر از مسیر.'][$i] : "$expression = ".($a*$b)];
         return compact('expression','stages','solution');
     }
 
@@ -123,7 +123,7 @@ class Workshop
             $n = [1235,2781,3421,1760,3650][$i];
             $expression = (string)$n;
             $board = ['axis'=>$n];
-            $ask('line_position','axis',"نخودی را روی محور به محل تقریبی $n ببر.",'هر فاصلهٔ بزرگ هزار واحد است. خط‌های کوچک صد واحد هستند.',$n);
+            $ask('line_position','axis',"نخودی را روی محور به محل تقریبی $n ببر.",'هر فاصله بزرگ هزار واحد است. خط‌های کوچک صد واحد هستند.',$n);
             $board['marker'] = $n;
             $summary = "جای دقیق $n روی محور";
         } elseif ($level===6 || $level===7) {
@@ -154,9 +154,9 @@ class Workshop
             $high = $low+$unit;
             $near = $n-$low >= $high-$n ? $high : $low;
             $board = ['number'=>$n,'unit'=>$unit,'mass'=>$level===8,'bounds'=>[]];
-            $ask($key,'number','همسایهٔ کوچک‌تر را بنویس.',"بزرگ‌ترین مضرب $unit را که از $n کوچک‌تر است پیدا کن.",$low);
+            $ask($key,'number','همسایه کوچک‌تر را بنویس.',"بزرگ‌ترین مضرب $unit را که از $n کوچک‌تر است پیدا کن.",$low);
             $board['bounds'][] = $low;
-            $ask($key,'number','همسایهٔ بزرگ‌تر را بنویس.',"به همسایهٔ کوچک‌تر $unit اضافه کن.",$high);
+            $ask($key,'number','همسایه بزرگ‌تر را بنویس.',"به همسایه کوچک‌تر $unit اضافه کن.",$high);
             $board['bounds'][] = $high;
             $ask($level===4?'half_up':$key,'choice','نخودی به کدام خانه برود؟',$roundHint,$near===$low?0:1,['choices'=>[$low,$high]]);
             $board['near'] = $near;

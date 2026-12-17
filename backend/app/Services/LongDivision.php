@@ -81,8 +81,8 @@ class LongDivision
             $product = $term * $d;
             $rest = $remaining - $product;
             $last = $place === 1;
-            $prompt = $last ? "در $remaining چند دستهٔ $d تایی جا می‌شود؟ رقم یکان را بنویس."
-                : "برای {$name}، هر بار $place دستهٔ $d تایی را در نظر بگیر. چند بار در $remaining جا می‌شود؟";
+            $prompt = $last ? "در $remaining چند دسته $d تایی جا می‌شود؟ رقم یکان را بنویس."
+                : "برای {$name}، هر بار $place دسته $d تایی را در نظر بگیر. چند بار در $remaining جا می‌شود؟";
             $write('quotient', $factor, $prompt,
                 $factor === 0 ? "حتی یک گروه $group تایی هم جا نمی‌شود. در $name صفر بنویس."
                     : "برای $name ببین بزرگ‌ترین مضرب $group که از $remaining بیشتر نمی‌شود، چند برابر $group است.",

@@ -32,7 +32,7 @@ Artisan::command('ofogh:teacher-login {email} {username}', function () {
             'password' => ['required', 'regex:/\A[0-9]{9}\z/'],
         ],
         [
-            'username.regex' => 'نام کاربری باید ۳ تا ۴۸ نویسهٔ انگلیسی مجاز داشته باشد.',
+            'username.regex' => 'نام کاربری باید ۳ تا ۴۸ نویسه انگلیسی مجاز داشته باشد.',
             'username.unique' => 'این نام کاربری قبلاً استفاده شده است.',
             'password.regex' => 'رمز باید دقیقاً ۹ رقم انگلیسی باشد.',
         ],

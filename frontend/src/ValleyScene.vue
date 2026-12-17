@@ -97,8 +97,22 @@ defineProps({ level: Number })
     <path d="M319 72V24l48 12-48 13" fill="#ef4355"/>
     <path d="M311 129v-19h16v19Z" fill="#754034"/>
   </g>
-  <g v-for="([x,y,s],i) in [[392,191,.84],[221,200,.8],[308,183,.72],[354,242,.85],[273,242,.8],[440,229,.75]]" :key="x" :transform="'translate('+x+' '+y+') scale('+s+')'">
-    <use v-if="level>=[6,7,7,8,9,12][i]" class="pop" href="#svHome"/>
+  <g v-for="([x,y,s],i) in [[392,191,.84],[221,200,.8],[308,183,.72],[273,242,.8],[440,229,.75]]" :key="x" :transform="'translate('+x+' '+y+') scale('+s+')'">
+    <use v-if="level>=[6,7,7,9,12][i]" class="pop" href="#svHome"/>
+  </g>
+  <g v-if="level>=8" transform="translate(358 214)" stroke-linejoin="round">
+    <g class="pop">
+      <ellipse cy="35" rx="57" ry="8" fill="#699b43"/>
+      <rect x="-48" y="-25" width="96" height="57" rx="4" fill="#59372e" stroke="#8e5029" stroke-width="7"/>
+      <path d="M-59-19L-40-48H40L59-19Z" fill="#f3b537" stroke="#965127" stroke-width="4"/>
+      <path v-for="i in 9" :key="i" :d="'M'+((i-5)*10)+' -43l'+(i-5)*2+' 21'" stroke="#ffdf77" stroke-width="5"/>
+      <g v-for="x in [-21,21]" :key="x" :transform="'translate('+x+' 0)'">
+        <path d="M-17 4Q0-17 17 4" fill="#ffda59"/>
+        <path d="M0 5V-15M0-4L-8-10M0-8L8-14" stroke="#ffdd57" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-19 4H19L14 27H-14Z" fill="#ce773a" stroke="#ffca71" stroke-width="3"/>
+        <path d="M-16 12H16M-14 19H14" stroke="#ffdb8d" stroke-width="3"/>
+      </g>
+    </g>
   </g>
   <g v-if="level>=5" class="pop">
     <path d="M196 268H385L426 341H164Z" fill="#be743a" stroke="#ebaa5a" stroke-width="9" stroke-linejoin="round"/>

@@ -27,7 +27,7 @@ const tips = {
   tens_product:'یکان حاصل ضرب در دهگان صفر است.',
   column_add:'رقم‌های همین ستون را جمع کن.',
   half_up:'اگر فاصله‌ها برابرند، به سمت عدد بزرگ‌تر برو.',
-  line_position:'فاصلهٔ دو خط کوچک ۱۰۰ واحد است.',
+  line_position:'فاصله دو خط کوچک ۱۰۰ واحد است.',
   tonnes:'هر هزار کیلوگرم یک تن است.',
   estimate_calc:'با عددهای گرد شده حساب کن.',
   divisor:'تعداد گروه‌ها را دوباره پیدا کن.',
@@ -109,13 +109,13 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
     <p v-if="error" role="alert">{{ error }} <button v-if="!player" @click="load">تلاش دوباره</button></p>
     <q-spinner v-if="!player && busy" size="2rem" />
     <section v-if="player && !question" class="panel stack">
-      <ChicoNote>{{ player.first_name }} جان، {{ game==='estimate' ? 'با هم از ایستگاه‌های شهر تقریب عبور کنیم!' : 'هر بار یک رقم در خانهٔ زرد بنویس.' }}</ChicoNote>
+      <ChicoNote>{{ player.first_name }} جان، {{ game==='estimate' ? 'با هم از ایستگاه‌های شهر تقریب عبور کنیم!' : 'هر بار یک رقم در خانه زرد بنویس.' }}</ChicoNote>
       <button v-for="(key,i) in levels" :key="key" class="level" :disabled="busy || locked(i) || done(key)" @click="start(key)">
         <b>{{ done(key) ? '⭐' : locked(i) ? '🔒' : fa(i+1) }}</b>
         <span>{{ player.skills[key].split('•').pop() }}</span>
         <small>{{ fa(count(key)) }} از {{ fa(limits[key]) }}</small>
       </button>
-      <strong v-if="!next">آفرین! همهٔ مرحله‌ها را کامل کردی.</strong>
+      <strong v-if="!next">آفرین! همه مرحله‌ها را کامل کردی.</strong>
     </section>
     <section v-else-if="question" class="panel exercise">
       <small>{{ player.skills[question.skill] }} · {{ question.review ? 'مرور' : 'تمرین' }} {{ fa(count(question.skill)+(question.finished ? 0 : 1)) }} از {{ fa(limits[question.skill]) }}</small>
@@ -137,10 +137,10 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
         <TeacherHint v-if="hint" :message="hint" @close="hint=''" />
       </template>
       <template v-else-if="question.finished">
-        <ChicoNote>آفرین {{ player.first_name }}! {{ next ? 'تمرین را درست انجام دادی.' : 'همهٔ مرحله‌ها را کامل کردی!' }}</ChicoNote>
+        <ChicoNote>آفرین {{ player.first_name }}! {{ next ? 'تمرین را درست انجام دادی.' : 'همه مرحله‌ها را کامل کردی!' }}</ChicoNote>
         <WorkshopBoard v-if="workshop" :question="question" />
         <DivisionBoard v-else :question="question" />
-        <q-btn v-if="next" color="primary" :disable="busy" :label="next===question.skill ? 'تمرین بعدی' : 'مرحلهٔ بعدی'" @click="start(next)" />
+        <q-btn v-if="next" color="primary" :disable="busy" :label="next===question.skill ? 'تمرین بعدی' : 'مرحله بعدی'" @click="start(next)" />
         <q-btn v-else label="بازگشت به بازی ریاضی" :to="path+'/math'" color="primary" />
       </template>
     </section>
