@@ -11,6 +11,7 @@ class GameAccess
         'factory' => 'کارخانه ضرب', 'estimate' => 'شهر تقریب',
         'columns' => 'تقسیم ستونی', 'area' => 'کاشی‌کار مدرسه', 'fractions' => 'کسرها',
         'map' => 'نقشه‌خوانی', 'punctuation' => 'نشانه‌های نگارشی',
+        'social' => 'مطالعات اجتماعی | از غار تا شهر',
         'prediction' => 'حدس و پیش‌بینی', 'energy' => 'انرژی‌ها', 'electricity' => 'برق و مدار',
     ];
 

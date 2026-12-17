@@ -1,0 +1,107 @@
+<script setup>
+defineProps({ level: Number })
+</script>
+<template>
+<svg viewBox="0 0 640 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="svSky" x2="0" y2="1"><stop stop-color="#6bd7f6"/><stop offset="1" stop-color="#fff4cc"/></linearGradient>
+    <linearGradient id="svGrass" x2="0" y2="1"><stop stop-color="#d9ed79"/><stop offset="1" stop-color="#78c770"/></linearGradient>
+    <g id="svTree">
+      <ellipse rx="39" ry="9" fill="#438956" opacity=".35"/>
+      <path d="M0 0V-56" stroke="#975834" stroke-width="14"/>
+      <path d="M-34-38Q-54-56-29-79Q-21-115 5-110Q31-108 33-80Q61-33 20-30Q-20-24-34-38" fill="#228566"/>
+      <ellipse cy="-76" rx="31" ry="35" fill="#4ab957"/><ellipse cx="-8" cy="-88" rx="20" ry="19" fill="#a2dc4f"/>
+      <circle v-for="i in 3" :key="i" :cx="i*19-39" :cy="-49-i%2*20" r="7" fill="#ff5742"/>
+    </g>
+    <g id="svHome" stroke="#984f32" stroke-width="3" stroke-linejoin="round">
+      <ellipse rx="54" ry="10" fill="#7ba647" stroke="none"/>
+      <rect x="-41" y="-62" width="82" height="62" rx="6" fill="#ffe4a8"/>
+      <path d="M17 0V-60H41V0" fill="#e89c62" stroke="none"/>
+      <path d="M-51-53L-30-84H25L50-53Z" fill="#ec7045"/><path d="M-43-64H39" stroke="#ffac59" stroke-width="6"/>
+      <path d="M-29 0V-22a12 12 0 0 1 24 0V0" fill="#764234"/>
+      <rect x="6" y="-38" width="19" height="18" rx="4" fill="#55cfc1"/>
+    </g>
+  </defs>
+  <rect width="640" height="240" fill="url(#svSky)"/>
+  <g transform="translate(508 64)">
+    <circle r="49" fill="#ffef93" opacity=".55"/><circle r="37" fill="#ffdc56"/>
+    <path d="M-14-6v4M14-6v4M-6 7q6 8 12 0" fill="none" stroke="#9e5429" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path class="cloud" fill="white" opacity=".9" d="M52 67q-20-23 13-27q23-51 57-10q33-7 32 19q36 8 12 18ZM293 89q-15-17 10-22q16-39 49-6q30-2 34 28Z"/>
+  <path d="M0 162L82 81L135 132L220 43Q230 34 241 46L359 160L420 92L497 161L600 69L650 126V240H0" fill="#79b8bb"/>
+  <path d="M183 82L220 43Q230 34 241 46L281 86L242 73L225 88L211 72Z" fill="#fffdf3"/>
+  <path d="M0 152Q130 94 336 164Q489 100 640 129V248H0" fill="#52b885"/>
+  <path d="M0 178Q190 121 385 168Q550 136 640 168V400H0" fill="url(#svGrass)"/>
+  <path d="M389 155C558 182 594 194 510 262S528 363 626 420" fill="none" stroke="#ffe49c" stroke-width="72"/>
+  <path d="M389 155C558 182 594 194 510 262S528 363 626 420" fill="none" stroke="#39c4e7" stroke-width="57"/>
+  <path class="water" d="M389 155C558 182 594 194 510 262S528 363 626 420" fill="none" stroke="#9dffff" stroke-width="5" stroke-dasharray="25 48" stroke-linecap="round"/>
+  <g v-for="(x,i) in [26,164,293,606,565,608,106,362,239]" :key="x" :transform="'translate('+x+' '+[193,174,159,236,319,360,370,211,353][i]+') scale('+(i%3+3)/6+')'"><use href="#svTree"/></g>
+  <path d="M-12 251L7 160L59 102L134 116L183 239Z" fill="#b77955" stroke="#845041" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M7 160L59 102L134 116L86 141L48 132Z" fill="#f3bd82"/>
+  <path d="M30 245Q36 159 88 159Q131 161 139 242Z" fill="#523542"/>
+  <g v-if="level>=1" class="pop">
+    <path d="M157 239h51l-9 24h-33Z" fill="#b76631"/>
+    <circle v-for="i in 5" :key="i" :cx="156+i*9" :cy="235-i%2*6" r="7" fill="#ef4740"/>
+  </g>
+  <g v-if="level>=2" transform="translate(124 237)">
+    <path d="M-27 4L24-4M25 5L-23-4" stroke="#83482f" stroke-width="9" stroke-linecap="round"/>
+    <path class="flame" d="M0 0Q-30-5-13-34L-10-19Q3-38-2-53Q37-8 0 0" fill="#ff6a30"/>
+    <path d="M0 0Q-14-4 3-27Q16-5 0 0" fill="#ffdf4a"/>
+  </g>
+  <g v-if="level>=10" class="pop" fill="#f1b265" stroke="#ac613e" stroke-width="4">
+    <path d="M183 157V101H450V157Z"/>
+    <path v-for="x in [182,292,402]" :key="x" :transform="'translate('+x+' 0)'" d="M0 154V72H12V84H21V72H32V84H41V72H53V154Z"/>
+    <path d="M319 72V24l48 12-48 13" fill="#ef4355"/>
+    <path d="M311 129v-19h16v19Z" fill="#754034"/>
+  </g>
+  <g v-for="([x,y,s],i) in [[392,191,.84],[221,200,.8],[308,183,.72],[354,242,.85],[273,242,.8],[440,229,.75]]" :key="x" :transform="'translate('+x+' '+y+') scale('+s+')'">
+    <use v-if="level>=[5,6,6,7,8,10][i]" class="pop" href="#svHome"/>
+  </g>
+  <g v-if="level>=4" class="pop">
+    <path d="M196 268H385L426 341H164Z" fill="#be743a" stroke="#ebaa5a" stroke-width="9" stroke-linejoin="round"/>
+    <g v-for="n in 24" :key="n" :transform="'translate('+(199+(n-1)%8*26)+' '+(280+Math.floor((n-1)/8)*24)+')'">
+      <path d="M0 0V-24M0-8L-8-16M0-14L8-21" stroke-width="6" stroke-linecap="round" :stroke="level>=7?'#ffe15a':'#9fe550'"/>
+    </g>
+  </g>
+  <g v-if="level>=3" transform="translate(192 346)">
+    <path d="M-18 17v16M15 17v16" stroke="#603a37" stroke-width="8" stroke-linecap="round"/>
+    <ellipse rx="35" ry="24" fill="#fff5df"/><ellipse cx="26" cy="-6" rx="18" ry="20" fill="#6d4543"/>
+    <circle cx="31" cy="-10" r="4" fill="white"/><ellipse cx="14" cy="-24" rx="13" ry="6" fill="#704032"/>
+  </g>
+  <g v-if="level>=9" transform="translate(411 324)">
+    <path d="M-47 0V-81H47V0" stroke="#884a37" fill="none" stroke-width="8"/>
+    <rect x="-58" y="-25" width="116" height="36" rx="6" fill="#b16441"/>
+    <path v-for="i in 5" :key="i" :transform="'translate('+(i*24-84)+' 0)'" d="M0-86h24v25a12 12 0 0 1-24 0Z" :fill="i%2?'#f05056':'#fff3cf'"/>
+    <path v-for="x in [-30,0,30]" :key="x" :transform="'translate('+x+' -22)'" d="M-8 0Q-19-11-6-19L-9-26H9L6-19Q19-11 8 0Z" fill="#ffab61" stroke="#974835" stroke-width="2"/>
+  </g>
+  <!-- Child guide -->
+  <g transform="translate(78 327)" stroke-linecap="round">
+    <ellipse cy="53" rx="52" ry="10" fill="#529456"/>
+    <path d="M-15 48V25M16 48V25" stroke="#713e36" stroke-width="15"/>
+    <path d="M-21-8L-34 36H34L20-8Z" fill="#ee5066" stroke="#913946" stroke-width="4"/>
+    <path d="M-23 3L-41 22M22 6L46-9" stroke="#ffb57b" stroke-width="13"/>
+    <circle cy="-38" r="46" fill="#542f38"/><circle cx="-38" cy="-69" r="19" fill="#542f38"/>
+    <ellipse cy="-30" rx="39" ry="34" fill="#ffbf89"/>
+    <path d="M-41-42Q-28-97 38-59L42-37Q21-41 9-57Q-5-39-41-42" fill="#542f38"/>
+    <path d="M-37-65Q0-91 35-64" stroke="#19c9bb" stroke-width="9" fill="none"/>
+    <g class="blink" fill="#402a31"><ellipse v-for="x in [-16,16]" :key="x" :cx="x" cy="-30" rx="5" ry="8"/></g>
+    <path d="M-8-16q8 11 16 0" fill="none" stroke="#942e36" stroke-width="4"/>
+    <path d="M-28-19h4M24-19h4" stroke="#f88471" stroke-width="6"/>
+  </g>
+</svg>
+</template>
+<style scoped>
+svg{width:100%;display:block;overflow:hidden}
+.cloud{animation:drift 9s ease-in-out infinite alternate}
+.water{animation:flow 3s linear infinite}
+.flame,.pop,.blink{transform-box:fill-box;transform-origin:center}
+.flame{animation:flicker .38s infinite alternate;transform-origin:bottom}
+.pop{animation:grow .55s ease-out}
+.blink{animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.05)}}
+@keyframes grow{from{transform:scale(.3)}70%{transform:scale(1.12)}}
+@keyframes flicker{to{transform:scale(.86,1.15)}}
+@keyframes flow{to{stroke-dashoffset:-73}}
+@keyframes drift{to{transform:translateX(40px)}}
+@media(prefers-reduced-motion:reduce){svg *{animation:none}}
+</style>

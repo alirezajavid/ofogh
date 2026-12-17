@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, fa } from './api'
 import { games, mathGames, scienceGames } from './availability'
+import ValleyScene from './ValleyScene.vue'
 import StudentWelcome from './StudentWelcome.vue'
 import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
@@ -156,6 +157,11 @@ function retry() {
           <span class="game-choice-title">کارگاه کوچک علوم</span>
           <span class="game-choice-caption">آزمایش کن و یاد بگیر!</span>
         </router-link>
+        <router-link v-if="games.social" class="game-choice game-choice-social" :to="path + '/social'">
+          <ValleyScene :level="10" />
+          <span class="game-choice-title">مطالعات اجتماعی</span>
+          <span class="game-choice-caption">از غار تا شهر</span>
+        </router-link>
         <router-link v-if="games.punctuation" class="game-choice game-choice-literature" :to="path + '/punctuation'">
           <img :src="punctuationPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">بازی نشانه‌های نگارشی</span>
@@ -230,6 +236,7 @@ function retry() {
   box-shadow: 0 4px 0 #e1cce9, 0 7px 16px #71518419;
   transition: transform .18s ease, box-shadow .18s ease;
 }
+.game-choice-social { background:#fff1ce; color:#754827; box-shadow:0 4px #f4cd82; }
 .game-choice-math { background: #f9eaff; }
 .game-choice-map { background: #e6f9ee; color: #24574e; box-shadow: 0 4px 0 #c5e3d4, 0 7px 16px #315c4819; }
 .game-choice img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: contain; }
