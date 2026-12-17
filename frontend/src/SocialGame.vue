@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 import ValleyScene from './ValleyScene.vue'
 
 const props = defineProps({ token: String })
@@ -70,35 +70,33 @@ function restore() {
 }
 const level = ref(restore())
 const wrong = ref(-1)
-const won = ref(false)
+const reaction = ref('')
+const won = computed(() => reaction.value === 'solved')
+let timer
+onUnmounted(() => clearTimeout(timer))
 const task = computed(() => missions[level.value])
-const built = computed(() => level.value + Number(won.value))
+const built = computed(() => level.value + Number(won.value || reaction.value === 'joy'))
 const fa = n => n.toLocaleString('fa-IR')
-const targets = [
-  [14,47], [23,72], [19,55], [30,86], [44,76],
-  [61,46], [35,48], [56,54], [43,57], [47,88], [65,76], [50,29]
-]
-const placing = ref(false)
 function choose(i) {
-  if (won.value || placing.value) return
-  if (i !== task.value[3]) { wrong.value = i; return }
-  wrong.value = -1
-  placing.value = true
-}
-function place() {
-  if (!placing.value) return
-  placing.value = false
-  won.value = true
-  try { localStorage.setItem(key, built.value) } catch {}
+  if (reaction.value || !task.value) return
+  const correct = i === task.value[3]
+  wrong.value = correct ? -1 : i
+  reaction.value = correct ? 'joy' : 'scared'
+  if (correct) {
+    // Save immediately, even if the player leaves during the jump.
+    try { localStorage.setItem(key, built.value) } catch {}
+  }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  timer = setTimeout(() => {
+    reaction.value = correct ? 'solved' : ''
+  }, reduced ? 350 : 1100)
 }
 function advance() {
   level.value = task.value ? level.value + 1 : 0
-  won.value = false
+  reaction.value = ''
   wrong.value = -1
   if (!level.value) { try { localStorage.setItem(key, '0') } catch {} }
 }
-const actions = ['میوه‌ها رو جمع کن','تبر سنگی رو بردار','آتشِ کنار غار رو ببین','گوسفند رو به چراگاه بیار','دانه‌ها رو بکار','خونه بساز','همسایه‌ها رو دعوت کن','سبدهای گندم رو توی انبار بذار','کارگاه بساز','چرخ‌ها رو به گاری وصل کن','بازار رو راه بنداز','دروازه شهر رو بساز']
-const spot = computed(() => targets[level.value])
 </script>
 <template>
   <main dir="rtl" class="valley">
@@ -107,9 +105,8 @@ const spot = computed(() => targets[level.value])
       <i v-for="i in missions.length" :key="i" :class="{done:i<=built, active:i===built+1}"></i>
     </div>
     <div class="land">
-      <ValleyScene :level="built"/>
+      <ValleyScene :level="built" :reaction="reaction"/>
       <template v-if="!task"><b v-for="i in 24" :key="i" aria-hidden="true" :style="{left:(i*37%99)+'%',animationDelay:i*.055+'s'}">{{ i%2 ? "⭐" : "🌸" }}</b></template>
-      <button v-if="placing" class="spot" :aria-label="actions[level]" :style="{left:spot[0]+'%',top:spot[1]+'%'}" @click="place">＋</button>
     </div>
     <section v-if="task" :key="level" aria-live="polite">
       <strong>مرحله {{ fa(level+1) }} از {{ fa(missions.length) }} · {{ task[0] }}</strong>
@@ -117,11 +114,11 @@ const spot = computed(() => targets[level.value])
         <p>⭐ {{ task[4] }}</p>
         <button class="next" @click="advance">{{ built===missions.length ? 'جشن شهر ما' : 'بریم مرحله بعد' }}</button>
       </template>
-      <p v-else-if="placing">روی علامت ➕ در تصویر بزن و {{ actions[level] }}!</p>
       <template v-else>
         <p>{{ task[1] }}</p>
-        <aside v-if="wrong>=0">💡 {{ task[5] }}</aside>
-        <button v-for="(answer,i) in task[2]" :key="answer" :class="{miss:wrong===i}" @click="choose(i)">{{ answer }}</button>
+        <aside v-if="wrong>=0 && !reaction">💡 {{ task[5] }}</aside>
+        <button v-for="(answer,i) in task[2]" :key="answer" :disabled="!!reaction"
+          :class="{miss:wrong===i, hit:reaction==='joy' && i===task[3]}" @click="choose(i)">{{ answer }}</button>
       </template>
     </section>
     <section v-else>
@@ -145,13 +142,13 @@ strong{color:#995020;font-size:1.12rem}
 button{color:#164d49;font-weight:bold;border:2px solid #a6d8cb;border-radius:15px;background:white;box-shadow:0 3px #a6d8cb;cursor:pointer;text-align:right;padding:8px 13px;min-height:46px}
 button:active{transform:translateY(2px)}
 .next{background:#107463;color:white;text-align:center;border-color:#096757;box-shadow:0 3px #095348}
+button:disabled{opacity:1!important;cursor:default}
+.hit{background:#d7f9d8;border-color:#33995e;color:#195137}
 aside,.miss{background:#ffedc4;color:#88421e;border-color:#efa950}
 aside{padding:7px;border-radius:12px}
-.spot{position:absolute;translate:-50% -50%;width:48px;height:48px;border-radius:50%;border:4px solid white;padding:0;text-align:center;background:#ffb72b;color:#583616;font:bold 29px sans-serif;animation:pulse 1s infinite}
 .land b{position:absolute;top:-35px;animation:party 2.8s ease-in both}
 @keyframes party{to{top:105%;transform:rotate(320deg)}}
-@keyframes pulse{from{box-shadow:0 0 0 0 #fff}to{box-shadow:0 0 0 14px #fff0}}
-@media(prefers-reduced-motion:reduce){.land b,.spot{animation:none}}
+@media(prefers-reduced-motion:reduce){.land b{animation:none}}
 @media(max-height:760px){.valley{max-width:495px;padding:7px}section{padding:10px;gap:7px}}
 @media (orientation:landscape) and (min-width:540px){
   .valley{display:grid;grid-template-columns: minmax(245px,39%) 1fr;grid-template-rows:auto auto 1fr;column-gap:10px;max-width:1180px;padding:8px max(10px,env(safe-area-inset-left),env(safe-area-inset-right));align-items:start}
