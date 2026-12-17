@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { fa } from './api'
+import EstimateAxis from './EstimateAxis.vue'
 import ChicoNote from './ChicoNote.vue'
 const props = defineProps({ question:Object, busy:Boolean, misses:Number, tip:String })
 const emit = defineEmits(['answer'])
@@ -11,11 +12,6 @@ const position = ref(0)
 const local = text => String(text).replace(/[0-9]/g, d=>fa(d))
 const cell = value => value === '' || value === ' ' ? '' : fa(value)
 const padded = n => String(n).padStart(board.value.width,' ').split('')
-const marker = computed(() => {
-  const b = board.value
-  if (b.axis) return (b.marker ?? position.value)/40
-  return ((b.near ?? b.number) - b.bounds[0])/b.unit*100
-})
 const label = computed(() => ({10:'دهگان',100:'صدگان',1000:'هزارگان'})[board.value.unit])
 function press(n) {
   if (props.busy || !step.value) return
@@ -69,27 +65,20 @@ watch(()=>props.misses,()=>{buffer.value=''})
     <template v-else-if="board.number">
       <div class="formula">{{ board.mass ? '🚛' : '🏡' }} {{ fa(board.number) }} {{ board.mass ? 'کیلوگرم' : '' }}</div>
       <strong>تقریب به {{ label }}</strong>
-      <div class="bounds" dir="ltr">
+      <div v-if="board.bounds.length<2" class="bounds" dir="ltr">
         <b v-for="i in [0,1]" :key="i" :class="board.near===board.bounds[i] && board.near ? 'green' : 'blue'">{{ board.bounds[i]===undefined ? '؟' : fa(board.bounds[i]) }}</b>
       </div>
     </template>
-    <div v-if="board.axis || board.bounds?.length===2" class="track" dir="ltr">
-      <div class="bird" :style="{left:marker+'%'}">🐤</div>
-      <template v-if="board.axis">
-        <i v-for="i in 41" :key="i" :class="{major:(i-1)%10===0}" :style="{left:(i-1)*2.5+'%'}"></i>
-        <small v-for="n in 5" :key="n" :style="{left:(n-1)*25+'%'}">{{ fa((n-1)*1000) }}</small>
-      </template>
-    </div>
+    <EstimateAxis v-if="board.axis || board.bounds?.length===2" v-model="position" :board="board" :busy="busy" />
     <strong v-if="!step" class="summary" :dir="board.story || board.axis || board.calc || board.mass ? 'rtl':'ltr'">{{ local(board.summary) }}</strong>
     <template v-else>
-      <p class="prompt" aria-live="polite">{{ local(step.prompt) }}</p>
+      <p class="prompt" aria-live="polite">{{ local(step.prompt.replace('چیکو','نخودی')) }}</p>
       <ChicoNote v-if="misses" :key="misses">{{ tip || 'یک بار دیگر با دقت نگاه کن.' }} دوباره تلاش کن.</ChicoNote>
       <div v-if="step.kind==='choice'" class="choices" dir="ltr">
         <button v-for="(item,i) in step.choices" :key="i" :disabled="busy" @click="emit('answer',i)">{{ local(item) }}</button>
       </div>
       <template v-else>
-        <input v-if="step.kind==='axis'" v-model.number="position" type="range" dir="ltr" min="0" max="4000" step="10" aria-label="جای چیکو" :disabled="busy" />
-        <template v-else>
+        <template v-if="step.kind!=='axis'">
           <output v-if="step.kind==='number'" dir="ltr" class="slot">{{ buffer ? local(buffer) : '؟' }}</output>
           <div class="keys" dir="ltr">
             <button v-for="i in 10" :key="i" :disabled="busy" @click="press(i-1)">{{ fa(i-1) }}</button>
@@ -130,11 +119,4 @@ output { margin:auto; min-width:110px; padding:5px; font-size:23px; border-radiu
 .actions button { font-size:17px }
 .actions .submit { background:#147a68; color:white; box-shadow:0 3px #0e5c50 }
 .workshop button:active { transform:translateY(2px) }
-.track { margin:32px 22px 28px; height:5px; border-radius:6px; background:#37a891; position:relative }
-.track .bird,.track small,.track i { position:absolute; transform:translateX(-50%) }
-.bird { top:-36px; font-size:27px }
-.track i { width:1px; height:9px; background:#158675; top:-2px }
-.track i.major { height:17px; top:-6px; width:2px }
-.track small { white-space:nowrap; top:13px; font-size:14px }
-.workshop input { width:calc(100% - 28px); margin:auto; accent-color:#6244b4; height:32px }
 </style>
