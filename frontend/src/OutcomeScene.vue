@@ -24,7 +24,8 @@ defineProps({ scene: String, caption: String })
       <path d="M-38-101Q-43-151 0-151Q40-151 43-116Q12-124 6-135Q-2-110-38-101" fill="#522e3a"/>
       <path d="M-32-137Q-2-159 30-140" stroke="currentColor" stroke-width="10" fill="none"/>
       <path d="M-7-107v6M22-107v6" stroke="#442c35" stroke-width="8"/>
-      <path d="M2-84q7-10 15 0M-16-114l9-5M29-114l-8-5" stroke="#803e30" stroke-width="4" fill="none"/>
+      <path v-if="$slots.default" d="M-1-91q10 15 20 0" stroke="#803e30" stroke-width="4" fill="none"/>
+      <path v-else d="M2-84q7-10 15 0M-16-114l9-5M29-114l-8-5" stroke="#803e30" stroke-width="4" fill="none"/>
       <circle cx="-19" cy="-94" r="5" fill="#f5896d"/>
     </g>
     <g id="helper">
@@ -84,8 +85,9 @@ defineProps({ scene: String, caption: String })
   <path d="M0 308Q329 260 640 307V397H0" fill="#edc184"/>
   <path d="M10 348H164M250 370H350M430 340H610" stroke="#d3a168" stroke-width="9"/>
 
+  <slot v-if="$slots.default"/>
   <!-- Heavy cart and two helpers -->
-  <g v-if="scene==='square-cart' || scene==='brick-cart'">
+  <g v-else-if="scene==='square-cart' || scene==='brick-cart'">
     <path d="M55 316H589" stroke="#b18651" stroke-width="9"/>
     <g class="strain">
       <g v-for="(x,i) in [70,166]" :key="x" :transform="'translate('+x+' 314)'">

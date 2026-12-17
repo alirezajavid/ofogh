@@ -1,6 +1,7 @@
 <script setup>
 import BackButton from './BackButton.vue'
 import { ref, computed, onUnmounted } from 'vue'
+import VictoryScene from './VictoryScene.vue'
 import OutcomeScene from './OutcomeScene.vue'
 import { outcomes } from './valleyOutcomes'
 import ValleyScene from './ValleyScene.vue'
@@ -102,7 +103,7 @@ function choose(i) {
   timer = setTimeout(() => {
     if (correct) reaction.value = 'solved'
     else playStory()
-  }, reduced ? 350 : 1100)
+  }, correct ? 5000 : (reduced ? 350 : 1100))
 }
 function advance() {
   level.value = task.value ? level.value + 1 : 0
@@ -119,6 +120,7 @@ function advance() {
     </div>
     <div class="land">
       <OutcomeScene v-if="reaction==='story'" :scene="story[0]" :caption="story[1]" />
+      <VictoryScene v-else-if="reaction==='joy'" :stage="built" :caption="task[4]" />
       <ValleyScene v-else :level="built" :reaction="reaction"/>
       <template v-if="!task"><b v-for="i in 24" :key="i" aria-hidden="true" :style="{left:(i*37%99)+'%',animationDelay:i*.055+'s'}">{{ i%2 ? "⭐" : "🌸" }}</b></template>
     </div>
