@@ -1,4 +1,5 @@
 <script setup>
+import UpdatePoint from './UpdatePoint.vue'
 import { defineAsyncComponent, computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
 import Reports from './Reports.vue'
@@ -188,6 +189,7 @@ async function checkSheet() {
       <q-btn type="submit" color="primary" label="ورود" :loading="busy" />
     </form>
     <section v-else-if="screen === 'home'">
+      <UpdatePoint v-if="!busy && !confirmation" />
       <div class="navigation">
         <button @click="open('students')"><strong>دانش‌آموزها</strong><span>افزودن، ویرایش و حذف دانش‌آموز</span></button>
         <button @click="open('worksheet')"><strong>ساخت برگه تمرین</strong><span>جمله مخفی با ضرب و تقسیم</span></button>

@@ -1,3 +1,5 @@
+import './install'
+import './release'
 import { createApp, h } from 'vue'
 import { createRouter, createWebHistory, RouterView } from 'vue-router'
 import { Quasar, QBtn, QInput, QCheckbox, QLinearProgress, QSpinner, QExpansionItem, QList } from 'quasar'

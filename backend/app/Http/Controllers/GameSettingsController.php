@@ -26,6 +26,33 @@ class GameSettingsController extends Controller
         return $this->index($request);
     }
 
+    public function manifest(string $token): \Illuminate\Http\JsonResponse
+    {
+        abort_unless(DB::table('students')->where('token', $token)->exists(), 404);
+        $home = '/play/'.$token;
+
+        return response()->json([
+            'id' => $home,
+            'start_url' => $home,
+            'scope' => $home,
+            'name' => 'بازی‌های مدرسه افق',
+            'short_name' => 'افق',
+            'lang' => 'fa',
+            'dir' => 'rtl',
+            'display' => 'standalone',
+            'background_color' => '#f0f6f5',
+            'theme_color' => '#7955b7',
+            'icons' => [
+                ['src' => '/ofogh-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
+                ['src' => '/ofogh-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
+                ['src' => '/ofogh-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ],
+        ], 200, [
+            'Content-Type' => 'application/manifest+json',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
     public function student(string $token): array
     {
         $student = DB::table('students')->where('token', $token)->firstOrFail();

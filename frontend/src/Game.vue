@@ -1,4 +1,6 @@
 <script setup>
+import UpdatePoint from './UpdatePoint.vue'
+import InstallGuide from './InstallGuide.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, fa } from './api'
@@ -168,6 +170,8 @@ function retry() {
           <span class="game-choice-caption">با نشانه‌ها جمله‌ها را کامل کن!</span>
         </router-link>
       </div>
+      <InstallGuide v-if="!showWelcome" :token="token" />
+      <UpdatePoint v-if="!showWelcome && !busy" />
     </section>
     <section v-else-if="player && !round && multiplication" class="panel stack">
       <header class="split"><h1>مراحل بازی ضرب</h1><router-link :to="path + '/math'" class="math-back">بازگشت</router-link></header>

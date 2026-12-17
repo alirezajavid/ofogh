@@ -44,6 +44,7 @@ Route::prefix('api')->group(function () {
         Route::get('reports', [TeacherController::class, 'reports']);
     });
     Route::prefix('play/{token}')->where(['token' => '[a-f0-9]{48}'])->middleware('throttle:180,1')->group(function () {
+        Route::get('manifest.webmanifest', [GameSettingsController::class, 'manifest']);
         Route::get('games', [GameSettingsController::class, 'student']);
         Route::post('quiz/start', [QuizController::class, 'start']);
         Route::post('quiz/answer', [QuizController::class, 'answer']);

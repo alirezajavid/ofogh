@@ -1,4 +1,5 @@
 <script setup>
+import UpdatePoint from './UpdatePoint.vue'
 import { games } from './availability'
 import multiplicationPicture from './assets/game-multiplication.svg'
 import divisionPicture from './assets/game-division.svg'
@@ -8,6 +9,7 @@ const path = '/play/' + encodeURIComponent(props.token)
 </script>
 <template>
   <main class="layout player child-layout" dir="rtl">
+    <UpdatePoint />
     <section class="panel stack">
       <header class="split"><h1>بازی ریاضی</h1><router-link :to="path">بازگشت</router-link></header>
       <div class="math-cards">

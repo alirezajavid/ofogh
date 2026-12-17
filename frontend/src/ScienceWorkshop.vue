@@ -1,4 +1,5 @@
 <script setup>
+import UpdatePoint from './UpdatePoint.vue'
 import { games } from './availability'
 import predictionPicture from './assets/game-prediction.svg'
 import energyPicture from './assets/game-energy.svg'
@@ -8,6 +9,7 @@ const path = '/play/' + encodeURIComponent(props.token)
 </script>
 <template>
   <main class="layout player child-layout" dir="rtl">
+    <UpdatePoint />
     <section class="panel stack">
       <header class="split"><h1>کارگاه کوچک علوم</h1><router-link :to="path">بازگشت</router-link></header>
       <div class="workshop-cards">
