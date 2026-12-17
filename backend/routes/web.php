@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\GameSettingsController;
+use App\Http\Middleware\CheckGame;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\MathLabController;
 use App\Http\Controllers\MapGameController;
@@ -22,6 +24,8 @@ Route::prefix('api')->group(function () {
     Route::get('session', [TeacherController::class, 'session']);
     Route::post('login', [TeacherController::class, 'login'])->middleware('throttle:8,1');
     Route::middleware('auth')->group(function () {
+        Route::get('games', [GameSettingsController::class, 'index']);
+        Route::put('games', [GameSettingsController::class, 'update']);
         Route::post('logout', [TeacherController::class, 'logout']);
         Route::get('students', [TeacherController::class, 'students']);
         Route::post('students', [TeacherController::class, 'saveStudent']);
@@ -40,20 +44,21 @@ Route::prefix('api')->group(function () {
         Route::get('reports', [TeacherController::class, 'reports']);
     });
     Route::prefix('play/{token}')->where(['token' => '[a-f0-9]{48}'])->middleware('throttle:180,1')->group(function () {
+        Route::get('games', [GameSettingsController::class, 'student']);
         Route::post('quiz/start', [QuizController::class, 'start']);
         Route::post('quiz/answer', [QuizController::class, 'answer']);
         Route::get('lab', [MathLabController::class, 'home']);
         Route::post('lab/start', [MathLabController::class, 'start']);
         Route::post('lab/answer', [MathLabController::class, 'answer']);
         Route::post('lab/hint', [MathLabController::class, 'hint']);
-        Route::get('map', [MapGameController::class, 'gameLevels']);
-        Route::post('map/levels/{level}', [MapGameController::class, 'prepare'])->whereNumber('level');
-        Route::post('map/runs/{run}/start', [MapGameController::class, 'start'])->whereNumber('run');
-        Route::post('map/runs/{run}/finish', [MapGameController::class, 'finish'])->whereNumber('run');
+        Route::get('map', [MapGameController::class, 'gameLevels'])->middleware(CheckGame::class.':map');
+        Route::post('map/levels/{level}', [MapGameController::class, 'prepare'])->whereNumber('level')->middleware(CheckGame::class.':map');
+        Route::post('map/runs/{run}/start', [MapGameController::class, 'start'])->whereNumber('run')->middleware(CheckGame::class.':map');
+        Route::post('map/runs/{run}/finish', [MapGameController::class, 'finish'])->whereNumber('run')->middleware(CheckGame::class.':map');
         Route::get('/', [GameController::class, 'home']);
-        Route::post('start', [GameController::class, 'start']);
-        Route::post('next', [GameController::class, 'next']);
-        Route::post('answer', [GameController::class, 'answer']);
+        Route::post('start', [GameController::class, 'start'])->middleware(CheckGame::class.':multiplication');
+        Route::post('next', [GameController::class, 'next'])->middleware(CheckGame::class.':multiplication');
+        Route::post('answer', [GameController::class, 'answer'])->middleware(CheckGame::class.':multiplication');
         Route::post('stop', [GameController::class, 'stop']);
     });
 });

@@ -1,4 +1,5 @@
 <script setup>
+import { games } from './availability'
 import predictionPicture from './assets/game-prediction.svg'
 import energyPicture from './assets/game-energy.svg'
 import electricityPicture from './assets/game-electricity.webp'
@@ -10,15 +11,15 @@ const path = '/play/' + encodeURIComponent(props.token)
     <section class="panel stack">
       <header class="split"><h1>کارگاه کوچک علوم</h1><router-link :to="path">بازگشت</router-link></header>
       <div class="workshop-cards">
-        <router-link :to="path + '/science/prediction'" class="workshop-card prediction">
+        <router-link v-if="games.prediction" :to="path + '/science/prediction'" class="workshop-card prediction">
           <img :src="predictionPicture" alt="" />
           <strong>حدس و پیش‌بینی</strong><span>حدس بزن، پیش‌بینی کن، آزمایش کن!</span>
         </router-link>
-        <router-link :to="path + '/science/energy'" class="workshop-card energy">
+        <router-link v-if="games.energy" :to="path + '/science/energy'" class="workshop-card energy">
           <img :src="energyPicture" alt="" />
           <strong>انرژی‌ها</strong><span>شکل‌های انرژی و تبدیل آن‌ها</span>
         </router-link>
-        <router-link :to="path + '/science/electricity'" class="workshop-card electricity">
+        <router-link v-if="games.electricity" :to="path + '/science/electricity'" class="workshop-card electricity">
           <img :src="electricityPicture" alt="" />
           <strong>مهندس کوچک برق</strong><span>شش مرحله آزمایش و کشف مدارها</span>
         </router-link>

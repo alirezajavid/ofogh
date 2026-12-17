@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\GameAccess;
 use App\Services\MathLab;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ class MathLabController extends Controller
         $progress = DB::table('lab_questions')->where('student_id', $student->id)
             ->whereNotNull('completed_at')->selectRaw('skill, COUNT(*) AS completed')
             ->groupBy('skill')->pluck('completed', 'skill');
-        return ['first_name' => $student->first_name, 'nickname' => $student->nickname, 'skills' => MathLab::SKILLS, 'progress' => $progress];
+        return ['first_name' => $student->first_name, 'nickname' => $student->nickname, 'skills' => MathLab::SKILLS, 'progress' => $progress, 'columnLevels' => MathLab::COLUMN_LEVELS];
     }
 
     private function currentStep(array $step): array
@@ -39,7 +40,8 @@ class MathLabController extends Controller
             unset($step['expected'], $step['hint'], $step['exact']);
         }
         return [
-            'id' => $question->id, 'skill' => $question->skill, 'expression' => $problem['expression'],
+            'id' => $question->id, 'skill' => $question->skill, 'expression' => ($step['key'] ?? null) === 'divisor' ? '' : $problem['expression'],
+            'solution' => $finished ? ($problem['solution'] ?? null) : null,
             'index' => $index, 'total' => count($problem['stages']), 'step' => $step,
             'finished' => $finished, 'review' => (bool) $question->review,
             'improved' => $finished && $question->review && !$question->had_help,
@@ -52,9 +54,11 @@ class MathLabController extends Controller
         return DB::transaction(function () use ($token, $data) {
             $student = $this->student($token)->lockForUpdate()->firstOrFail();
             $query = DB::table('lab_questions')->where('student_id', $student->id)->where('skill', $data['skill']);
-            $limit = MathLab::AREA_LEVELS[$data['skill']] ?? null;
+            GameAccess::check($student->teacher_id, GameAccess::labGame($data['skill']));
+            $levels = isset(MathLab::COLUMN_LEVELS[$data['skill']]) ? MathLab::COLUMN_LEVELS : MathLab::AREA_LEVELS;
+            $limit = $levels[$data['skill']] ?? null;
             if ($limit !== null) {
-                foreach (MathLab::AREA_LEVELS as $skill => $required) {
+                foreach ($levels as $skill => $required) {
                     if ($skill === $data['skill']) break;
                     abort_if(DB::table('lab_questions')->where('student_id', $student->id)
                         ->where('skill', $skill)->whereNotNull('completed_at')->count() < $required, 422, 'اول مرحله قبلی را کامل کن.');
@@ -104,6 +108,7 @@ class MathLabController extends Controller
             $student = $this->student($token)->lockForUpdate()->firstOrFail();
             $query = DB::table('lab_questions')->where('student_id', $student->id)->where('id', $data['id']);
             $q = (clone $query)->lockForUpdate()->firstOrFail();
+            GameAccess::check($student->teacher_id, GameAccess::labGame($q->skill));
             if ($q->completed_at || (int) $q->stage !== (int) $data['index']) {
                 return $this->state($q) + ['feedback' => 'resume'];
             }

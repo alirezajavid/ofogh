@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\GameAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -21,6 +22,7 @@ class QuizController extends Controller
         $data = $request->validate(['game' => ['required', Rule::in(array_keys(self::KEYS))]]);
         return DB::transaction(function () use ($token, $data) {
             $student = DB::table('students')->where('token', $token)->lockForUpdate()->firstOrFail();
+            GameAccess::check($student->teacher_id, $data['game']);
             $id = DB::table('quiz_runs')->insertGetId(['student_id' => $student->id, 'game' => $data['game'], 'created_at' => now()]);
             return ['run' => $id];
         });
@@ -32,6 +34,7 @@ class QuizController extends Controller
         return DB::transaction(function () use ($token, $data) {
             $student = DB::table('students')->where('token', $token)->lockForUpdate()->firstOrFail();
             $run = DB::table('quiz_runs')->where('student_id', $student->id)->where('id', $data['run'])->lockForUpdate()->firstOrFail();
+            GameAccess::check($student->teacher_id, $run->game);
             $key = self::KEYS[$run->game];
             $position = (int) $data['position'];
             abort_unless(array_key_exists($position, $key), 422);

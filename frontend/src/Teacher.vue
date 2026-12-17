@@ -11,7 +11,15 @@ const ready = ref(false)
 const busy = ref(false)
 const error = ref('')
 const screen = ref('home')
+const gameSettings = ref(null)
+async function toggleGame(game) {
+  await run(async () => {
+    gameSettings.value = await api('/games', { game, enabled: !gameSettings.value.enabled[game] }, 'PUT')
+    success.value = 'تنظیمات بازی ذخیره شد.'
+  })
+}
 const menuTitles = {
+  games: 'مدیریت بازی‌ها',
   students: 'دانش‌آموزها',
   worksheet: 'ساخت برگه تمرین',
   reports: 'گزارش پیشرفت',
@@ -59,6 +67,10 @@ async function open(page) {
   success.value = ''
   screen.value = page
   await run(async () => {
+    if (page === 'games') {
+      gameSettings.value = null
+      gameSettings.value = await api('/games')
+    }
     if (page === 'students' || page === 'history') students.value = await api('/students')
     if (page === 'reports') reports.value = await api('/reports')
     if (page === 'skills') skillReports.value = await api('/skill-reports')
@@ -183,6 +195,7 @@ async function checkSheet() {
         <button @click="open('lab')"><strong>آزمایشگاه ریاضی</strong><span>گزارش کسرها و تقسیم و لینک آموزش</span></button>
         <button @click="open('skills')"><strong>کارنامه مهارت‌ها و امتیازات</strong><span>امتیاز کل و مهارت در همه بازی‌ها</span></button>
         <button @click="open('reports')"><strong>گزارش پیشرفت</strong><span>عملکرد کلاس و هر دانش‌آموز</span></button>
+        <button @click="open('games')"><strong>مدیریت بازی‌ها</strong><span>فعال یا غیرفعال کردن بازی‌های کلاس</span></button>
         <button @click="open('history')"><strong>مدیریت سابقه بازی‌ها</strong><span>پاک کردن سابقه یک دانش‌آموز یا کل کلاس</span></button>
       </div>
     </section>
@@ -264,6 +277,15 @@ async function checkSheet() {
           <p v-if="sheet.status === 'queued'">در حال ساخت برگه‌ها…</p>
           <p v-else-if="sheet.status === 'failed'" class="error">ساخت فایل انجام نشد. دوباره تلاش کن.</p>
           <q-btn v-else color="primary" label="دانلود PDF کلاس" :href="'/api/worksheets/' + sheet.id + '/pdf'" />
+        </div>
+      </section>
+      <section v-if="screen === 'games' && gameSettings" class="panel stack">
+        <p>بازی‌های غیرفعال از صفحه دانش‌آموزان کلاس پنهان می‌شوند. سابقه بازی‌ها حفظ می‌شود.</p>
+        <div v-for="(label,game) in gameSettings.labels" :key="game" class="split">
+          <strong>{{ label }}</strong>
+          <q-btn role="switch" :aria-checked="gameSettings.enabled[game]" :aria-label="label"
+            :color="gameSettings.enabled[game] ? 'positive' : 'grey-7'" :disable="busy"
+            :label="gameSettings.enabled[game] ? 'فعال' : 'غیرفعال'" @click="toggleGame(game)" />
         </div>
       </section>
       <LabReports v-if="screen === 'lab'" />

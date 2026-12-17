@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, fa } from './api'
+import { games, mathGames, scienceGames } from './availability'
 import StudentWelcome from './StudentWelcome.vue'
 import mathPicture from './assets/game-multiplication.svg'
 import mapPicture from './assets/game-map.svg'
@@ -137,23 +138,25 @@ function retry() {
         <h1>سلام، {{ player.nickname }}!</h1>
         <strong class="score">{{ fa(player.score) }} امتیاز کل</strong>
       </header>
+      <p v-if="!Object.keys(games).length">دریافت فهرست بازی‌ها انجام نشد. صفحه را دوباره باز کن.</p>
+      <p v-else-if="!Object.values(games).some(Boolean)">فعلاً بازی فعالی در کلاس نداری.</p>
       <div class="game-choices">
-        <router-link class="game-choice game-choice-math" :to="path + '/math'">
+        <router-link v-if="mathGames.some(k => games[k])" class="game-choice game-choice-math" :to="path + '/math'">
           <img :src="mathPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">بازی ریاضی</span>
-          <span class="game-choice-caption">جدول ضرب، تقسیم‌ها و کسرها</span>
+          <span class="game-choice-caption">با عددها بازی کن!</span>
         </router-link>
-        <button type="button" class="game-choice game-choice-map" :disabled="busy" @click="openMap">
+        <button v-if="games.map" type="button" class="game-choice game-choice-map" :disabled="busy" @click="openMap">
           <img :src="mapPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">نقشه‌خوانی</span>
           <span class="game-choice-caption">با تاکسی به مقصد برس!</span>
         </button>
-        <router-link class="game-choice game-choice-science" :to="path + '/science'">
+        <router-link v-if="scienceGames.some(k => games[k])" class="game-choice game-choice-science" :to="path + '/science'">
           <img :src="energyPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">کارگاه کوچک علوم</span>
-          <span class="game-choice-caption">حدس و پیش‌بینی، انرژی‌ها و برق</span>
+          <span class="game-choice-caption">آزمایش کن و یاد بگیر!</span>
         </router-link>
-        <router-link class="game-choice game-choice-literature" :to="path + '/punctuation'">
+        <router-link v-if="games.punctuation" class="game-choice game-choice-literature" :to="path + '/punctuation'">
           <img :src="punctuationPicture" alt="" width="480" height="300" />
           <span class="game-choice-title">بازی نشانه‌های نگارشی</span>
           <span class="game-choice-caption">با نشانه‌ها جمله‌ها را کامل کن!</span>

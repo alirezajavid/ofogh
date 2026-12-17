@@ -6,7 +6,16 @@ class MathLab
 {
     public const AREA_LEVELS = ['area_1' => 7, 'area_2' => 7, 'area_3' => 5];
 
+    public const COLUMN_LEVELS = [
+        'column_1' => 5, 'column_2' => 5, 'column_3' => 5, 'column_4' => 5, 'column_5' => 5,
+    ];
+
     public const SKILLS = [
+        'column_1' => 'تقسیم ستونی • دسته‌های مساوی',
+        'column_2' => 'تقسیم ستونی • باقی‌مانده',
+        'column_3' => 'تقسیم ستونی • خارج‌قسمت دورقمی',
+        'column_4' => 'تقسیم ستونی • صفر وسط خارج‌قسمت',
+        'column_5' => 'تقسیم ستونی • مقسوم‌علیه دورقمی',
         'identify' => 'شناخت صورت و مخرج',
         'color' => 'رنگ‌آمیزی کسر',
         'compare' => 'مقایسه کسرها',
@@ -26,6 +35,10 @@ class MathLab
     ];
 
     public const STAGES = [
+        'divisor' => 'پیدا کردن مقسوم‌علیه',
+        'partial_product' => 'ضرب در مقسوم‌علیه',
+        'difference' => 'تفریق در تقسیم',
+        'bring_down' => 'پایین آوردن رقم بعدی',
         'area_split' => 'شکستن دهگان و یکان',
         'area_part' => 'مساحت قطعه',
         'area_sum' => 'جمع مساحت‌ها',
@@ -65,6 +78,7 @@ class MathLab
 
     public static function generate(string $skill): array
     {
+        if (isset(self::COLUMN_LEVELS[$skill])) return LongDivision::generate($skill);
         $d = random_int(3, 6);
         $a = random_int(1, $d - 1);
         $b = random_int(1, $d - 1);
