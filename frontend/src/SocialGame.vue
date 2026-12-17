@@ -1,6 +1,8 @@
 <script setup>
 import BackButton from './BackButton.vue'
 import { ref, computed, onUnmounted } from 'vue'
+import OutcomeScene from './OutcomeScene.vue'
+import { outcomes } from './valleyOutcomes'
 import ValleyScene from './ValleyScene.vue'
 
 const props = defineProps({ token: String })
@@ -72,6 +74,15 @@ function restore() {
 const level = ref(restore())
 const wrong = ref(-1)
 const reaction = ref('')
+const story = computed(() => outcomes[level.value]?.[wrong.value])
+function playStory() {
+  reaction.value = 'story'
+  timer = setTimeout(endStory, 5200)
+}
+function endStory() {
+  clearTimeout(timer)
+  reaction.value = ''
+}
 const won = computed(() => reaction.value === 'solved')
 let timer
 onUnmounted(() => clearTimeout(timer))
@@ -89,7 +100,8 @@ function choose(i) {
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   timer = setTimeout(() => {
-    reaction.value = correct ? 'solved' : ''
+    if (correct) reaction.value = 'solved'
+    else playStory()
   }, reduced ? 350 : 1100)
 }
 function advance() {
@@ -106,7 +118,8 @@ function advance() {
       <i v-for="i in missions.length" :key="i" :class="{done:i<=built, active:i===built+1}"></i>
     </div>
     <div class="land">
-      <ValleyScene :level="built" :reaction="reaction"/>
+      <OutcomeScene v-if="reaction==='story'" :scene="story[0]" :caption="story[1]" />
+      <ValleyScene v-else :level="built" :reaction="reaction"/>
       <template v-if="!task"><b v-for="i in 24" :key="i" aria-hidden="true" :style="{left:(i*37%99)+'%',animationDelay:i*.055+'s'}">{{ i%2 ? "⭐" : "🌸" }}</b></template>
     </div>
     <section v-if="task" :key="level" aria-live="polite">
@@ -115,9 +128,16 @@ function advance() {
         <p>⭐ {{ task[4] }}</p>
         <button class="next" @click="advance">{{ built===missions.length ? 'جشن شهر ما' : 'بریم مرحله بعد' }}</button>
       </template>
+      <template v-else-if="reaction==='story'">
+        <p class="picked">{{ task[2][wrong] }}</p>
+        <p>{{ story[1] }}</p>
+        <button class="next" @click="endStory">دوباره امتحان می‌کنم</button>
+      </template>
       <template v-else>
         <p>{{ task[1] }}</p>
-        <aside v-if="wrong>=0 && !reaction">💡 {{ task[5] }}</aside>
+        <aside v-if="wrong>=0 && !reaction">💡 {{ task[5] }}
+          <button class="replay" @click="playStory">↻ دوباره ببین</button>
+        </aside>
         <button v-for="(answer,i) in task[2]" :key="answer" :disabled="!!reaction"
           :class="{miss:wrong===i, hit:reaction==='joy' && i===task[3]}" @click="choose(i)">{{ answer }}</button>
       </template>
@@ -146,6 +166,8 @@ button:active{transform:translateY(2px)}
 button:disabled{opacity:1!important;cursor:default}
 .hit{background:#d7f9d8;border-color:#33995e;color:#195137}
 aside,.miss{background:#ffedc4;color:#88421e;border-color:#efa950}
+.picked{color:#7b4126;background:#ffedc4;padding:6px 12px;border-radius:12px}
+button.replay{display:block;color:#17554d;box-shadow:none;background:transparent;border:none;text-decoration:underline;padding:0 6px}
 aside{padding:7px;border-radius:12px}
 .land b{position:absolute;top:-35px;animation:party 2.8s ease-in both}
 @keyframes party{to{top:105%;transform:rotate(320deg)}}
