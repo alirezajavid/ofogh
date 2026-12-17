@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import { onMounted, ref } from 'vue'
 import TehranMap from './TehranMap.vue'
 import MapCelebration from './MapCelebration.vue'
@@ -86,8 +87,8 @@ function nextStage() {
   <main class="layout child-layout">
     <header class="bar">
       <h1 class="q-ma-none">نقشه‌خوانی</h1>
-      <q-btn v-if="attempt" flat label="مرحله‌ها" :disable="busy" @click="showStages" />
-      <q-btn v-else flat label="بازگشت" :to="path" />
+      <BackButton v-if="attempt" label="بازگشت به مرحله‌ها" :disabled="busy" @click="showStages" />
+      <BackButton v-else label="بازگشت به بازی‌ها" :to="path" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="!player && !error" size="2rem" />
@@ -121,7 +122,7 @@ function nextStage() {
         <h2>آفرین! مقصد رو پیدا کردی.</h2>
         <p>{{ fa((result.elapsed_ms / 1000).toFixed(1)) }} ثانیه · {{ fa(result.points) }} امتیاز</p>
         <q-btn v-if="nextStage() && !nextStage().locked" color="primary" label="مرحله بعد" :disable="busy" @click="prepare(nextStage())" />
-        <q-btn v-else color="primary" label="برگشت به مرحله‌ها" :disable="busy" @click="showStages" />
+        <BackButton v-else label="بازگشت به مرحله‌ها" :disabled="busy" @click="showStages" />
       </div>
     </section>
     <MapCelebration v-if="result" :key="attempt.run" :effect="celebration" />

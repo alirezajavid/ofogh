@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import UpdatePoint from './UpdatePoint.vue'
 import { games } from './availability'
 import multiplicationPicture from './assets/game-multiplication.svg'
@@ -11,7 +12,7 @@ const path = '/play/' + encodeURIComponent(props.token)
   <main class="layout player child-layout" dir="rtl">
     <UpdatePoint />
     <section class="panel stack">
-      <header class="split"><h1>بازی ریاضی</h1><router-link :to="path">بازگشت</router-link></header>
+      <header class="split"><h1>بازی ریاضی</h1><BackButton :to="path" label="بازگشت به بازی‌ها" /></header>
       <div class="math-cards">
         <router-link v-if="games.multiplication" :to="path + '/math/multiplication'" class="math-card multiplication">
           <img :src="multiplicationPicture" alt="" />

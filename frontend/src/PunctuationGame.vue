@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import { computed, ref, onMounted } from 'vue'
 import { api, fa } from './api'
 import picture from './assets/game-punctuation.svg'
@@ -76,7 +77,7 @@ function restart() {
 <template>
   <main class="layout player child-layout punctuation" dir="rtl">
     <section class="panel stack">
-      <header class="split"><h1>جشن نشانه‌های نگارشی</h1><router-link :to="path">بازگشت</router-link></header>
+      <header class="split"><h1>جشن نشانه‌های نگارشی</h1><BackButton :to="path" label="بازگشت به بازی‌ها" /></header>
       <p v-if="error" class="notice error" role="alert">{{ error }}</p>
       <q-spinner v-if="!ready && busy" size="2rem" />
       <q-btn v-else-if="!ready" color="primary" label="شروع دوباره" @click="begin" />

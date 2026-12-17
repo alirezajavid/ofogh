@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
 import WorkshopBoard from './WorkshopBoard.vue'
@@ -103,8 +104,8 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
   <main class="layout player child-layout division" dir="rtl">
     <header class="split">
       <h1>{{ title }}</h1>
-      <button v-if="question" :disabled="busy" @click="menu">مرحله‌ها</button>
-      <router-link v-else :to="path+'/math'">بازی ریاضی</router-link>
+      <BackButton v-if="question" label="بازگشت به مرحله‌ها" :disabled="busy" @click="menu" />
+      <BackButton v-else :to="path+'/math'" label="بازگشت به بازی ریاضی" />
     </header>
     <p v-if="error" role="alert">{{ error }} <button v-if="!player" @click="load">تلاش دوباره</button></p>
     <q-spinner v-if="!player && busy" size="2rem" />
@@ -141,7 +142,7 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
         <WorkshopBoard v-if="workshop" :question="question" />
         <DivisionBoard v-else :question="question" />
         <q-btn v-if="next" color="primary" :disable="busy" :label="next===question.skill ? 'تمرین بعدی' : 'مرحله بعدی'" @click="start(next)" />
-        <q-btn v-else label="بازگشت به بازی ریاضی" :to="path+'/math'" color="primary" />
+        <BackButton v-else :to="path+'/math'" label="بازگشت به بازی ریاضی" />
       </template>
     </section>
   </main>
@@ -150,7 +151,7 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
 .division { max-width:620px; color:#313359; }
 .division h1 { margin:0; font-size:1.55rem; }
 .division header { padding:10px 0; }
-.division button { cursor:pointer; font:inherit; border:1px solid #d5caed; border-radius:14px; padding:6px 12px; color:#463376; background:#f6f2ff; }
+.division button:not(.ofogh-back) { cursor:pointer; font:inherit; border:1px solid #d5caed; border-radius:14px; padding:6px 12px; color:#463376; background:#f6f2ff; }
 .division .level { display:grid; grid-template-columns:34px 1fr auto; text-align:right; align-items:center; gap:8px; min-height:66px; font-weight:bold; }
 .level b { background:#644595; color:white; text-align:center; border-radius:50%; line-height:34px; }
 .level:disabled { filter:grayscale(.6); opacity:.72; }

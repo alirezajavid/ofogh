@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api, fa } from './api'
 import AreaTiles from './AreaTiles.vue'
@@ -112,7 +113,8 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
   <main class="layout player math-lab" dir="rtl">
     <header class="lab-header">
       <div><small>مدرسه افق</small><h1>{{ area ? 'کاشی‌کار مدرسه' : division ? 'بازی تقسیم‌ها 🍬' : 'بازی رنگ‌آمیزی کسرها 🎨' }}</h1></div>
-      <q-btn flat label="بازگشت" :to="path + '/math'" />
+      <BackButton v-if="question" :label="menuLabel" :disabled="busy" @click="menu" />
+      <BackButton v-else label="بازگشت به بازی ریاضی" :to="path + '/math'" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <q-spinner v-if="busy && !player" size="2rem" />
@@ -128,7 +130,6 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
     </section>
     <section v-else-if="question" class="lab-panel stack">
       <div class="split">
-        <q-btn flat :label="menuLabel" :disable="busy" @click="menu" />
         <span>{{ player.skills[question.skill] }}<template v-if="area && !question.finished"> · سوال {{ fa(completed(question.skill)+1) }} از {{ fa(areaLevels[question.skill]) }}</template></span>
       </div>
       <template v-if="question.finished">
@@ -151,7 +152,7 @@ function menu() { question.value = null; feedback.value = ''; hint.value = '' }
         <q-btn v-if="!area || !levelDone(question.skill)" color="primary" label="تمرین بعدی" :loading="busy" @click="start(question.skill)" />
         <q-btn v-else-if="nextLevel" color="primary" label="مرحله بعدی" :loading="busy" @click="start(nextLevel)" />
         <h2 v-else>هر سه مرحله را کامل کردی! 🏆</h2>
-        <q-btn outline :label="menuLabel" @click="menu" />
+        <BackButton :label="menuLabel" :disabled="busy" @click="menu" />
       </template>
       <template v-else-if="step">
         <q-linear-progress rounded size="12px" :value="question.index / question.total" color="secondary" />

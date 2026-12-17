@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import UpdatePoint from './UpdatePoint.vue'
 import { defineAsyncComponent, computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, fa } from './api'
@@ -168,7 +169,7 @@ async function checkSheet() {
     <header v-if="ready && teacher" class="bar">
       <h1 class="q-ma-none">{{ screen === 'home' ? 'سلام، ' + teacher.name : menuTitles[screen] }}</h1>
       <q-btn v-if="screen === 'home'" flat no-caps label="خروج" :disable="busy" @click="logout" />
-      <q-btn v-else flat no-caps label="بازگشت" :disable="busy" @click="open('home')" />
+      <BackButton v-else label="بازگشت به صفحه اصلی" :disabled="busy" @click="open('home')" />
     </header>
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <p v-if="success" class="notice" role="status">{{ success }}</p>

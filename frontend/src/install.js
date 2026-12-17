@@ -17,6 +17,15 @@ if (student) {
   link.rel = 'manifest'
   link.href = '/api/play/' + student + '/manifest.webmanifest'
   document.head.append(link)
+  // Use the same student label for Safari's Add to Home Screen dialog.
+  fetch(link.href, { cache: 'no-store', credentials: 'omit' })
+    .then(response => response.ok ? response.json() : null)
+    .then(manifest => {
+      if (!manifest?.short_name || !manifest.name) return
+      document.title = manifest.name
+      document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', manifest.short_name)
+    })
+    .catch(() => {})
   const inApp = () => standalone.matches || navigator.standalone === true
   try { installed.value = localStorage.getItem(key) === '1' } catch {}
   if (inApp()) remember()

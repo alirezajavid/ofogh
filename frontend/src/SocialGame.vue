@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import { ref, computed, onUnmounted } from 'vue'
 import ValleyScene from './ValleyScene.vue'
 
@@ -100,7 +101,7 @@ function advance() {
 </script>
 <template>
   <main dir="rtl" class="valley">
-    <header><div><small>مطالعات اجتماعی · چهارم</small><h1>از غار تا شهر</h1></div><router-link :to="root">بازگشت به بازی‌ها</router-link></header>
+    <header><div><small>مطالعات اجتماعی · چهارم</small><h1>از غار تا شهر</h1></div><BackButton :to="root" label="بازگشت به بازی‌ها" /></header>
     <div class="trail" :aria-label="fa(built) + ' مرحله کامل شده'">
       <i v-for="i in missions.length" :key="i" :class="{done:i<=built, active:i===built+1}"></i>
     </div>

@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import UpdatePoint from './UpdatePoint.vue'
 import InstallGuide from './InstallGuide.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
@@ -174,7 +175,7 @@ function retry() {
       <UpdatePoint v-if="!showWelcome && !busy" />
     </section>
     <section v-else-if="player && !round && multiplication" class="panel stack">
-      <header class="split"><h1>مراحل بازی ضرب</h1><router-link :to="path + '/math'" class="math-back">بازگشت</router-link></header>
+      <header class="split"><h1>مراحل بازی ضرب</h1><BackButton :to="path + '/math'" label="بازگشت به بازی ریاضی" /></header>
       <p>مرحله باز را انتخاب کن. با یادگیری کامل هر مرحله، مرحله بعدی باز می‌شود.</p>
       <p v-if="roundMessage" class="notice" role="status">{{ roundMessage }}</p>
       <div v-if="player.progress" class="stage-grid" aria-label="مراحل جدول ضرب">
@@ -189,7 +190,7 @@ function retry() {
     <section v-else-if="round" class="stack">
       <p class="game-tip">در بازی ضرب برای هر سؤال ۱۰ ثانیه وقت داری. هر پاسخ درست یک امتیاز دارد.</p>
       <div class="split round-controls">
-        <q-btn flat label="توقف بازی" :disable="busy" @click="stop" />
+        <BackButton label="توقف بازی و بازگشت به مرحله‌ها" :disabled="busy" @click="stop" />
         <span v-if="question">مرحله {{ fa(level) }} | سؤال {{ fa(question.position) }} از {{ fa(roundTotal) }}</span>
         <strong class="score">{{ fa(player.score) }} امتیاز</strong>
       </div>

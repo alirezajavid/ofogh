@@ -1,4 +1,5 @@
 <script setup>
+import BackButton from './BackButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import { api, fa } from './api'
 import { stages, materials, lampStates } from './electricity'
@@ -70,7 +71,7 @@ onMounted(begin)
 <template>
   <main class="layout player child-layout electric" dir="rtl">
     <section class="panel stack">
-      <header class="split"><h1>مهندس کوچک برق</h1><router-link :to="path+'/science'">بازگشت</router-link></header>
+      <header class="split"><h1>مهندس کوچک برق</h1><BackButton :to="path+'/science'" label="بازگشت به کارگاه علوم" /></header>
       <div v-if="part!=='quiz'" class="guide"><img :src="mascot" alt="مهندس کوچک برق" /><div><strong>سلام مهندس کوچولو! ⚡</strong><p>با هم دنیای برق را کشف کنیم!</p></div></div>
       <p v-if="error" class="notice error" role="alert">{{error}}</p>
       <q-spinner v-if="busy && !run" size="2rem"/>

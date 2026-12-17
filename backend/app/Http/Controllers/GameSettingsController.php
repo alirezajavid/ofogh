@@ -28,15 +28,16 @@ class GameSettingsController extends Controller
 
     public function manifest(string $token): \Illuminate\Http\JsonResponse
     {
-        abort_unless(DB::table('students')->where('token', $token)->exists(), 404);
+        $student = DB::table('students')->where('token', $token)->firstOrFail(['first_name']);
+        $name = trim($student->first_name);
         $home = '/play/'.$token;
 
         return response()->json([
             'id' => $home,
             'start_url' => $home,
             'scope' => $home,
-            'name' => 'بازی‌های مدرسه افق',
-            'short_name' => 'افق',
+            'name' => 'مدرسه افق – '.$name,
+            'short_name' => 'افق – '.$name,
             'lang' => 'fa',
             'dir' => 'rtl',
             'display' => 'standalone',
