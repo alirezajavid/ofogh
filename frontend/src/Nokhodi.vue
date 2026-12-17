@@ -1,5 +1,8 @@
+<script setup>
+defineProps({ tired:Boolean })
+</script>
 <template>
-  <svg viewBox="0 0 124 110" role="img" aria-label="نخودی، گربهٔ نارنجی" fill="#ff9c31" stroke="#823916" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+  <svg :class="{tired}" viewBox="0 0 124 110" role="img" aria-label="نخودی، گربهٔ نارنجی" fill="#ff9c31" stroke="#823916" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
     <ellipse cx="62" cy="102" rx="36" ry="5" fill="#235472" opacity=".16" stroke="none"/>
     <g class="tail" fill="none">
       <path d="M75 91Q106 99 105 74Q103 61 114 60" stroke-width="17"/>
@@ -23,7 +26,8 @@
       <path d="M48 17Q55 39 55 16M59 16Q62 42 66 16M70 16Q70 39 77 17M21 39L33 44L20 45M21 51L32 51L23 56M103 39L91 44L104 45M103 51L92 51L101 56" fill="#d95a16"/>
       <path d="M28 59Q36 46 50 51Q62 44 74 51Q88 46 96 59C82 74 42 74 28 59Z" fill="#fff1cf"/>
       <g fill="#ff8170"><ellipse cx="35" cy="53" rx="7" ry="4"/><ellipse cx="89" cy="53" rx="7" ry="4"/></g>
-      <g fill="#3c2230">
+      <path v-if="tired" d="M37 39L50 43L37 47M87 39L74 43L87 47" fill="none" stroke="#3c2230" stroke-width="4"/>
+      <g v-else fill="#3c2230">
         <ellipse cx="44" cy="42" rx="6.8" ry="8.6"/><circle cx="46" cy="39" r="2.6" fill="white"/>
         <g class="eye"><ellipse cx="80" cy="42" rx="6.8" ry="8.6"/><circle cx="82" cy="39" r="2.6" fill="white"/></g>
       </g>
@@ -41,6 +45,8 @@ svg { display:block; overflow:visible }
 .eye { transform-origin:80px 42px; animation:blink 5.2s infinite }
 .wink { opacity:0; animation:wink 5.2s infinite }
 .tongue { transform-origin:62px 56px; transform:scaleY(0); animation:taste 7.4s infinite }
+.tired .wink { animation:none; opacity:0 }
+.tired .tongue { animation:none; transform:scaleY(1.15) }
 @keyframes wag { from { transform:rotate(0deg) } to { transform:rotate(54deg) } }
 @keyframes blink { 0%,38%,45%,100% { transform:scaleY(1) } 40%,43% { transform:scaleY(0) } }
 @keyframes wink { 0%,38%,45%,100% { opacity:0 } 40%,43% { opacity:1 } }

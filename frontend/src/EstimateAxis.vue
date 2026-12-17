@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { fa } from './api'
 import Nokhodi from './Nokhodi.vue'
 
@@ -16,6 +16,34 @@ const marker = computed(() => {
   if (b.near != null) return b.near === endpoints.value[0] ? 0 : 100
   return start.value
 })
+const emit = defineEmits(['rest'])
+const phase = ref('idle')
+const target = ref(0)
+const halfway = computed(() => (start.value + target.value) / 2)
+const away = computed(() => phase.value === 'out' || phase.value === 'rest')
+let timer, resume
+function pause(ms) {
+  return new Promise(resolve => {
+    resume = resolve
+    timer = setTimeout(() => resolve(true), ms)
+  })
+}
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  resume?.(false)
+})
+async function detour(choice) {
+  target.value = choice * 100
+  phase.value = 'out'
+  if (!await pause(640)) return
+  phase.value = 'rest'
+  emit('rest', true)
+  if (!await pause(2050)) return
+  emit('rest', false)
+  phase.value = 'back'
+  if (await pause(720)) phase.value = 'idle'
+}
+defineExpose({ detour })
 </script>
 <template>
   <div class="landscape" dir="ltr">
@@ -23,8 +51,11 @@ const marker = computed(() => {
       <div class="rail">
         <i v-for="i in divisions+1" :key="i" :style="{left:100*(i-1)/divisions+'%'}"
           :class="{edge:i===1 || i===divisions+1, major:(i-1)%(divisions===40?10:5)===0}"></i>
-        <div class="pin" :class="{arrived:board.near!=null}" :style="{left:marker+'%','--start':start+'%'}">
-          <Nokhodi class="cat" />
+        <div class="pin" :class="[phase,{arrived:board.near!=null}]" :style="{left:(away ? halfway : marker)+'%','--start':start+'%', '--side':target ? 1 : -1}">
+          <Nokhodi class="cat" :tired="phase==='rest'" />
+          <div v-if="phase==='rest'" class="stars" aria-hidden="true">
+            <em>✦</em><em>★</em><em>✦</em>
+          </div>
         </div>
         <span v-for="(n,i) in endpoints" :key="i" class="end" :class="{chosen:board.near===n}"
           :style="{left:i*100+'%'}">{{ fa(n) }}</span>
@@ -53,7 +84,26 @@ const marker = computed(() => {
 .scale input { -webkit-appearance:none; position:absolute; inset:0 -16px 31px; width:calc(100% + 32px); height:calc(100% - 31px); margin:0; opacity:0; appearance:none; cursor:grab; touch-action:pan-y; direction:ltr }
 .scale input::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:32px; height:44px }
 .scale input::-moz-range-thumb { width:32px; height:44px; border:0 }
+.out,.back { transition:left .61s ease-in-out }
+.back { transition-delay:.08s }
+.cat { transition:transform .18s ease-out }
+.out .cat,.back .cat { animation:trot .21s ease-in-out 3 }
+.rest .cat { transform:translate(-50%,12px) rotate(calc(76deg * var(--side))); animation:flop .42s ease-out }
+.stars { position:absolute; bottom:71px; left:50%; transform:translateX(calc(-50% + 13px * var(--side))); display:flex; align-items:end; gap:4px; height:26px }
+.stars em { color:#ffcb27; font: bold 20px/1 Arial,sans-serif; text-shadow:0 1px 2px #914700; -webkit-text-stroke:.7px #b75a04; animation:twinkle .76s ease-in-out infinite alternate }
+.stars em:nth-child(2) { margin-bottom:6px; animation-delay:-.48s }
+.stars em:last-child { animation-delay:-.93s }
+@keyframes trot { 50% { transform:translate(-50%,-6px) rotate(5deg) } }
+@keyframes flop {
+  0% { transform:translateX(-50%) }
+  65% { transform:translate(-50%,15px) rotate(calc(88deg * var(--side))) }
+  82% { transform:translate(-50%,9px) rotate(calc(70deg * var(--side))) }
+}
+@keyframes twinkle { from { opacity:.28; transform:scale(.62) rotate(-18deg) } to { opacity:1; transform:scale(1.1) rotate(12deg) } }
 .arrived { animation:travel .8s ease-in-out both }
 @keyframes travel { from { left:var(--start) } }
-@media(prefers-reduced-motion:reduce) { .arrived { animation:none } }
+@media(prefers-reduced-motion:reduce) {
+  .arrived,.out .cat,.back .cat,.rest .cat,.stars em { animation:none }
+  .out,.back,.cat { transition:none }
+}
 </style>

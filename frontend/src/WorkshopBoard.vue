@@ -30,7 +30,16 @@ function handleKey(e) {
   if (key==='Backspace') { e.preventDefault(); buffer.value=buffer.value.slice(0,-1) }
   if (key==='Enter' && buffer.value) { e.preventDefault(); submit() }
 }
-defineExpose({ handleKey })
+const axis = ref(null)
+const resting = ref(false)
+function showDetour(choice) {
+  const b = board.value
+  if (step.value?.kind !== 'choice' || !b.bounds || b.bounds.length !== 2) return
+  // At the midpoint neither neighbour is farther away. Teach the rounding rule instead.
+  if (Math.abs(b.number - b.bounds[choice]) <= Math.abs(b.number - b.bounds[1-choice])) return
+  return axis.value?.detour(choice)
+}
+defineExpose({ handleKey, showDetour })
 watch(()=>props.misses,()=>{buffer.value=''})
 </script>
 
@@ -69,11 +78,11 @@ watch(()=>props.misses,()=>{buffer.value=''})
         <b v-for="i in [0,1]" :key="i" :class="board.near===board.bounds[i] && board.near ? 'green' : 'blue'">{{ board.bounds[i]===undefined ? '؟' : fa(board.bounds[i]) }}</b>
       </div>
     </template>
-    <EstimateAxis v-if="board.axis || board.bounds?.length===2" v-model="position" :board="board" :busy="busy" />
+    <EstimateAxis ref="axis" @rest="resting=$event" v-if="board.axis || board.bounds?.length===2" v-model="position" :board="board" :busy="busy" />
     <strong v-if="!step" class="summary" :dir="board.story || board.axis || board.calc || board.mass ? 'rtl':'ltr'">{{ local(board.summary) }}</strong>
     <template v-else>
-      <p class="prompt" aria-live="polite">{{ local(step.prompt.replace('چیکو','نخودی')) }}</p>
-      <ChicoNote v-if="misses" :key="misses">{{ tip || 'یک بار دیگر با دقت نگاه کن.' }} دوباره تلاش کن.</ChicoNote>
+      <p class="prompt" :class="{speech:resting}" aria-live="polite">{{ resting ? 'وای، من چقدر خسته شدم! خیلی دوره!' : local(step.prompt.replace('چیکو','نخودی')) }}</p>
+      <ChicoNote v-if="misses && !resting" :key="misses">{{ tip || 'یک بار دیگر با دقت نگاه کن.' }} دوباره تلاش کن.</ChicoNote>
       <div v-if="step.kind==='choice'" class="choices" dir="ltr">
         <button v-for="(item,i) in step.choices" :key="i" :disabled="busy" @click="emit('answer',i)">{{ local(item) }}</button>
       </div>
@@ -96,6 +105,8 @@ watch(()=>props.misses,()=>{buffer.value=''})
 <style scoped>
 .workshop { display:grid; gap:10px; text-align:center; color:#30375b; font-weight:bold; min-width:0 }
 .workshop p { margin:0; font-size:18px; line-height:1.75 }
+.workshop .speech { position:relative; padding:7px; color:#823916; background:#fff1ce; border-radius:14px; box-shadow:inset 0 0 0 2px #f4bc64 }
+.speech::before { content:''; position:absolute; bottom:100%; left:50%; transform:translateX(-50%); border:9px solid transparent; border-bottom-color:#f4bc64 }
 .story,.formula,.summary { border-radius:14px; padding:10px; background:#f1edff }
 .formula { font-size:26px }
 .summary { font-size:20px; background:#dcf7ed; color:#126451 }

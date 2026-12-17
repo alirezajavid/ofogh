@@ -78,6 +78,9 @@ function answer(digit) {
   run(async () => {
     const result = await send('answer', {answer:[digit]})
     if (result === 'wrong') {
+      // Finish the trip before the second-miss teacher hint covers the axis.
+      if (workshop.value) await keypad.value?.showDetour(digit)
+      if (!keypad.value && workshop.value) return
       misses.value++
       if (misses.value % 2 === 0) await send('hint')
     } else misses.value = 0
